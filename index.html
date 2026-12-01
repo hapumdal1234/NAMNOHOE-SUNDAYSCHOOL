@@ -281,7 +281,8 @@ V.staff=()=>`<div class="crumb">노회소개</div><div class="row between"><h2>�
 V.news=()=>`<div class="row between"><h2>알림마당</h2>${isAdmin()?'<button class="btn sm" data-a="addNews">+ 소식 쓰기</button>':''}</div>
  ${[...S.news].sort((a,b)=>b.date.localeCompare(a.date)).map(p=>`<article class="post"><h3>${esc(p.title)}</h3><div class="meta">${p.date} · 관리자</div><div class="body">${esc(p.body)}</div>${isAdmin()?`<div class="row" style="margin-top:8px"><button class="btn sm ghost" data-a="editNews" data-id="${p.id}">수정</button><button class="btn sm del" data-a="delNews" data-id="${p.id}">삭제</button></div>`:''}</article>`).join('')||'<div class="empty">등록된 소식이 없어요</div>'}`;
 /* 임원 자료실: Supabase staff_docs / staff_comments. 관리자가 임원 권한을 준 회원만 서버에서 읽고 쓸 수 있음 */
-let RM={docs:[],cmts:[],st:'idle',uid:null},rmOn=false;
+let RM={docs:[],cmts:[],st:'idle',uid:null},rmOn=false,rmY=new Date().getFullYear();
+const RYRS=()=>[...new Set([2027,2026,2025,...RM.docs.map(d=>d.year).filter(Boolean)])].sort((a,b)=>b-a);
 const isStaff=()=>!!(S.me&&S.me.staff);
 const nz=s=>String(s||'').replace(/\s/g,'');
 const staffMatch=u=>S.staff.some(s=>nz(String(s.name).replace(/\s*(장로|권사|시무집사|안수집사|집사|목사|전도사|강도사)$/,''))===nz(u.name)&&nz(s.church)===nz(u.church));
@@ -304,9 +305,11 @@ const roomList=()=>{
  if(!isStaff())return '<div class="empty">임원 자료실은 관리자가 임원 권한을 준 회원만 볼 수 있어요.<br>임원이신데 열리지 않으면 관리자에게 권한을 요청해 주세요.</div>';
  if(RM.st==='err')return '<div class="empty">자료를 불러오지 못했어요.<br><button class="btn sm ghost" data-a="roomReload" style="margin-top:10px">다시 불러오기</button></div>';
  if(RM.st!=='ok')return '<div class="empty">자료를 불러오는 중이에요…</div>';
- if(!RM.docs.length)return '<div class="empty">아직 올라온 자료가 없어요. 첫 자료를 올려 주세요.</div>';
+ const tabs=`<div class="row" role="group" aria-label="연도별 자료" style="margin:4px 0 16px">${RYRS().map(y=>`<button class="chip ${y===rmY?'on':''}" data-a="roomYear" data-id="${y}" aria-pressed="${y===rmY}">${y}년 ${RM.docs.filter(d=>d.year===y).length}</button>`).join('')}</div>`;
+ const list=RM.docs.filter(d=>d.year===rmY);
+ if(!list.length)return tabs+`<div class="empty">${rmY}년 자료가 아직 없어요.</div>`;
  const mine=x=>isAdmin()||x.user_id===u.id;
- return RM.docs.map(d=>{const cs=RM.cmts.filter(c=>c.doc_id===d.id);
+ return tabs+list.map(d=>{const cs=RM.cmts.filter(c=>c.doc_id===d.id);
  return `<article class="doc"><h3 style="margin:0 0 4px">${esc(d.title)}</h3><div class="meta">${esc(d.by_name)} · ${ymd(d.created_at)}</div>${d.body?`<div style="white-space:pre-wrap;margin-top:8px">${esc(d.body)}</div>`:''}
  <div class="row" style="margin-top:10px">${/^https:\/\//.test(d.link||'')?`<a class="btn sm ghost" href="${esc(d.link)}" target="_blank" rel="noopener">자료 링크 열기</a>`:''}${d.file_path?`<button class="btn sm ghost" data-a="openFile" data-id="${d.id}">첨부파일 받기${d.file_name?' · '+esc(d.file_name):''}</button>`:''}${mine(d)?`<button class="btn sm del" data-a="delDoc" data-id="${d.id}">자료 삭제</button>`:''}</div>
  <section class="cmts" aria-label="${esc(d.title)} 댓글"><div class="qt" style="font-size:15px">댓글 ${cs.length}</div>${cs.map(c=>`<div class="cmt"><b>${esc(c.by_name)}</b> <span class="meta">${ymd(c.created_at)}</span>${mine(c)?` <button class="lnk" data-a="delCmt" data-id="${c.id}">삭제</button>`:''}<div>${esc(c.body)}</div></div>`).join('')}
@@ -540,7 +543,8 @@ const A={
  reply(id){const x=byId(S.inquiries,id);form('답변',[{k:'reply',label:'답변 내용',type:'textarea',v:x.reply}],o=>q(sb.from('inquiries').update({reply:o.reply}).eq('id',x.id)))},
  delIq(id){ask('이 문의를 삭제할까요?',()=>q(sb.from('inquiries').delete().eq('id',id)))},
  roomReload(){RM.st='idle';loadRoom(true)},
- addDoc(){if(!isStaff())return;modal(`<h3>자료 올리기</h3><form class="f" id="df"><label>제목<input name="title" required maxlength="200"></label><label>설명<textarea name="body" maxlength="5000"></textarea></label><label>자료 링크 <span class="note">구글 드라이브 등, https:// 로 시작 (선택)</span><input name="link" type="url" placeholder="https://"></label><label>첨부파일 <span class="note">한글·PDF·엑셀·사진 등, 20MB까지 (선택)</span><input name="file" type="file"></label><div class="row"><button class="btn">올리기</button><button type="button" class="btn ghost" data-close>취소</button></div></form>`);
+ roomYear(y){rmY=+y;rerRoom()},
+ addDoc(){if(!isStaff())return;modal(`<h3>자료 올리기</h3><form class="f" id="df"><label>연도<select name="year">${RYRS().map(y=>`<option value="${y}" ${y===rmY?'selected':''}>${y}년</option>`).join('')}</select></label><label>제목<input name="title" required maxlength="200"></label><label>설명<textarea name="body" maxlength="5000"></textarea></label><label>자료 링크 <span class="note">구글 드라이브 등, https:// 로 시작 (선택)</span><input name="link" type="url" placeholder="https://"></label><label>첨부파일 <span class="note">한글·PDF·엑셀·사진 등, 20MB까지 (선택)</span><input name="file" type="file"></label><div class="row"><button class="btn">올리기</button><button type="button" class="btn ghost" data-close>취소</button></div></form>`);
   $('#df').addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.target),b=e.target.querySelector('button');
    const title=String(fd.get('title')||'').trim(),body=String(fd.get('body')||'').trim(),link=String(fd.get('link')||'').trim(),f=fd.get('file');
    if(!title)return toast('제목을 입력해 주세요');if(link&&!/^https:\/\//.test(link))return toast('링크는 https:// 로 시작해야 해요');
@@ -548,8 +552,9 @@ const A={
    b.disabled=true;b.textContent='올리는 중…';let path=null;
    try{if(f&&f.size){const ext=(String(f.name).match(/\.([A-Za-z0-9]{1,8})$/)||[,'bin'])[1].toLowerCase();path=`${S.me.id}/${Date.now()}.${ext}`;
      const {error}=await sb.storage.from('staff-docs').upload(path,f,{contentType:f.type||'application/octet-stream'});if(error)throw new Error('첨부파일을 올리지 못했어요')}
-    await q(sb.from('staff_docs').insert({title,body,link,by_name:S.me.nick||S.me.name,file_path:path,file_name:path?String(f.name).slice(0,200):null}));
-    close();toast('자료를 올렸어요');RM.st='idle';loadRoom(true)}
+    const year=+fd.get('year')||rmY;
+    await q(sb.from('staff_docs').insert({year,title,body,link,by_name:S.me.nick||S.me.name,file_path:path,file_name:path?String(f.name).slice(0,200):null}));
+    rmY=year;close();toast(year+'년 자료실에 올렸어요');RM.st='idle';loadRoom(true)}
    catch(err){if(path)sb.storage.from('staff-docs').remove([path]);toast(err.message);b.disabled=false;b.textContent='올리기'}})},
  async openFile(id){const d=RM.docs.find(x=>String(x.id)===String(id));if(!d||!d.file_path)return;
   const {data,error}=await sb.storage.from('staff-docs').createSignedUrl(d.file_path,120,{download:d.file_name||true});
