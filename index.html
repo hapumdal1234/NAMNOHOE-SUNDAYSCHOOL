@@ -7,23 +7,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 따뜻하고 밝은 교회학교 소식지, 어른도 아이도 편하게 읽는 말투
-   IDEA: 바닷가 언덕 위 교회 — 부산 바다와 주일학교 아이들
-   PICTURE: 첫 화면에 바다, 언덕, 교회, 손잡은 아이들을 그린 장면
-   COLOUR and TYPE: 바다 파랑 주색, 햇살 노랑 보조, 산호빛 강조 / Jua 제목 + Noto Sans KR 본문
-   LAYOUT: 상단 메뉴(드롭다운) → 화면별 본문 → 가입자 수 푸터 */
+/* UI UX Pro Max 디자인 시스템 — "Accessible & Ethical" + Hero/Social-proof 패턴
+   COLOUR: Spiritual purple 주색 + warm gold 보조 (교회·어린이) / 대비 4.5:1 이상
+   TYPE: Jua 제목(둥근 놀이체, Baloo 2의 한글 대응) + Noto Sans KR 본문 16px
+   EFFECTS: 3px 포커스 링, 건너뛰기 링크, 44px 터치 영역, reduced-motion 존중
+   LAYOUT: 상단 메뉴 → 사진 히어로 + 숫자 요약 → 바로가기 → 소식·행사 → 수상작 → 설문 CTA → 푸터
+   (변수명 --sea/--sea2/--sun은 기존 스크립트 인라인 스타일 호환을 위해 유지) */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0e1726);--ink:light-dark(#16223a,#e9eef8);--mute:light-dark(#5b6782,#9fb0cc);
---sea:light-dark(#1f6fe0,#4b92f5);--sea2:light-dark(#e8f1ff,#16243b);--sun:#ffc63d;--coral:light-dark(#f2553c,#ff7a63);
---card:light-dark(#ffffff,#152036);--line:light-dark(#dfe6f2,#26344f)}
+--bg:light-dark(#f7faff,#0e1726);--ink:light-dark(#16223a,#e9eef8);--mute:light-dark(#5b6782,#9fb0cc);
+--sea:light-dark(#1f6fe0,#4b92f5);--sea2:light-dark(#e8f1ff,#16243b);--sun:#fbbf24;--coral:light-dark(#dc2626,#f87171);
+--deep:#1f6fe0;--gold-ink:light-dark(#92400e,#fcd34d);
+--card:light-dark(#ffffff,#152036);--line:light-dark(#dfe6f2,#26344f);
+--sh:0 1px 2px #0a235012,0 8px 24px #0a23500f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.15;text-wrap:balance;margin:0 0 .4em}
-h1{font-size:clamp(32px,5vw,50px)}.nw{white-space:nowrap}h2{font-size:clamp(26px,3.4vw,34px)}h3{font-size:21px}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,34px)}h3{font-size:21px}
 a{color:var(--sea)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
-header{position:sticky;top:0;z-index:20;background:var(--sea);color:#fff;box-shadow:0 2px 10px #0002}
+header{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff;box-shadow:0 2px 14px #0a235033}
 .hd{display:flex;align-items:center;gap:16px;min-height:64px}
 .logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:Jua;font-size:20px;line-height:1.1}
 .logo svg{flex:none}
@@ -60,7 +63,6 @@ main{min-height:60vh;padding:32px 0 56px}
 .ev.on{outline:3px solid var(--sea)}
 .photos{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}
 .ph{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--sea2)}
-.vwrap{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;margin-bottom:10px}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ph img,.ph video{width:100%;height:100%;object-fit:cover;display:block}
 .ph .x{position:absolute;top:6px;right:6px}
 .empty{padding:28px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:16px}
@@ -69,6 +71,12 @@ th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;verti
 th{font-size:14px;color:var(--mute);font-weight:500}
 .post{border-bottom:1px solid var(--line);padding:16px 0}
 .post h3{margin:0 0 4px}.post .body{white-space:pre-wrap}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:16px;box-shadow:var(--sh)}
+.cmts{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:grid;gap:10px}
+.cmt{background:var(--sea2);border-radius:12px;padding:10px 12px}.cmt div{white-space:pre-wrap;margin-top:2px}
+.lnk{background:none;border:0;color:var(--coral);font:inherit;font-size:13px;cursor:pointer;padding:4px 6px;min-height:32px}
+.cform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.cform textarea{min-height:48px}
+@media(max-width:560px){.cform{grid-template-columns:1fr}}
 form.f{max-width:620px;display:grid;gap:14px}
 label{display:grid;gap:6px;font-weight:500;font-size:15px}
 input,select,textarea{font:16px "Noto Sans KR";padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;width:100%}
@@ -96,17 +104,15 @@ textarea{min-height:120px;resize:vertical}
 details{margin-top:8px}summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}details ul{margin:6px 0;padding-left:20px}details li{margin:4px 0}
 @media(max-width:600px){.it{grid-template-columns:1fr}.it .note{grid-column:1}.bar{grid-template-columns:minmax(0,1fr) 30% 34px}}
 .staff tr.same td{border-top:0}.staff tr.same .rep{visibility:hidden}@media(max-width:600px){.staff tr.same .rep{visibility:visible}}
-.consent ul{margin:0;padding-left:20px;font-size:14px;display:grid;gap:4px}.ck{display:flex;gap:8px;align-items:center;font-weight:500}.ck input{width:22px;height:22px;min-height:0}
 .agrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
 .art{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s}
 .art:hover{transform:translateY(-3px)}.art:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.abtn{all:unset;display:flex;flex-direction:column;cursor:pointer}.abtn:focus-visible{outline:3px solid var(--sun)}.aed{padding:0 12px 12px;gap:6px;flex-wrap:wrap}.f select{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .aimg{aspect-ratio:4/3;background:var(--sea2);overflow:hidden;display:block}.aimg img{width:100%;height:100%;object-fit:cover;display:block}
 .ainfo{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:10px 12px}.ainfo .meta{width:100%}
 .aw{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;background:#e6e9ef;color:#3b4252}
 .aw.pc{background:var(--sea2);color:var(--sea)}.aw.최우수{background:var(--coral);color:#fff}.aw.우수{background:var(--sea);color:#fff}.aw.장려{background:var(--sun);color:#3a2a00}
 .mbox.wide{width:min(980px,100%)}.lb img{width:100%;max-height:72vh;object-fit:contain;border-radius:12px;background:#0002;display:block}
-footer{background:var(--sea);color:#fff;padding:28px 0}
+footer{background:var(--deep);color:#fff;padding:32px 0}
 .cnt{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
 .cnt div{background:#ffffff22;border-radius:14px;padding:10px 18px;display:flex;gap:10px;align-items:baseline}
 .cnt b{font:400 28px Jua}
@@ -116,19 +122,61 @@ footer{background:var(--sea);color:#fff;padding:28px 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;transition:opacity .25s;z-index:60;pointer-events:none}
 .toast.on{opacity:1}
 .badge{display:inline-block;font-size:13px;padding:2px 8px;border-radius:6px;background:var(--sun);color:#3a2a00;font-weight:700}
-@media(max-width:900px){.burger{display:block}nav{display:none;position:absolute;left:0;right:0;top:64px;background:var(--sea);flex-direction:column;align-items:stretch;padding:8px 16px 16px}nav.open{display:flex}.sub{position:static;display:block;background:transparent;border:0;box-shadow:none;padding:0 0 0 12px}.sub a{color:#fff}.sub a:hover{background:#ffffff22}.acct{flex-wrap:wrap}}
+@media(max-width:900px){.burger{display:block}nav{display:none;position:absolute;left:0;right:0;top:64px;background:var(--deep);flex-direction:column;align-items:stretch;padding:8px 16px 16px}nav.open{display:flex}.sub{position:static;display:block;background:transparent;border:0;box-shadow:none;padding:0 0 0 12px}.sub a{color:#fff}.sub a:hover{background:#ffffff22}.acct{flex-wrap:wrap}}
 @media(max-width:700px){.hgrid{grid-template-columns:1fr;padding:24px 0}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0}.stack td::before{content:attr(data-l);color:var(--mute)}}
 @media(prefers-reduced-motion:no-preference){.note{animation:fl 3.6s ease-in-out infinite alternate}@keyframes fl{to{transform:translateY(-10px)}}.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sy 3.2s ease-in-out infinite alternate}.sway2{transform-box:fill-box;transform-origin:50% 100%;animation:sy2 5s ease-in-out infinite alternate}@keyframes sy{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}@keyframes sy2{from{transform:rotate(-1deg)}to{transform:rotate(1deg)}}.wave{animation:sw 6s ease-in-out infinite alternate}@keyframes sw{to{transform:translateX(-18px)}}}
+/* ---------- UI UX Pro Max 리디자인 ---------- */
+.skip{position:absolute;left:-9999px;top:8px;z-index:99;background:#fff;color:#1f6fe0;padding:10px 16px;border-radius:10px;font-weight:700}.skip:focus{left:16px}
+.card{box-shadow:var(--sh)}
+.btn{transition:background-color .2s,transform .15s,box-shadow .2s}.btn:hover{filter:brightness(1.06)}.btn:active{transform:scale(.98)}
+.btn.sun{box-shadow:0 6px 18px #fbbf2455}.chip{transition:background-color .2s,border-color .2s}.chip:hover{border-color:var(--sea)}
+.hero{position:relative;overflow:hidden;background:radial-gradient(1200px 500px at 85% -10%,light-dark(#dbe8ff,#162a4d),transparent 60%),radial-gradient(700px 400px at -10% 110%,light-dark(#fff4d6,#2a2210),transparent 60%),var(--bg)}
+.hero .hgrid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;padding:48px 0 30px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--sea);background:var(--sea2);padding:6px 14px;border-radius:999px;margin-bottom:14px}
+.hero h1{font-size:clamp(36px,5.6vw,60px);color:var(--ink)}.hero h1 span{color:var(--sea);position:relative;white-space:nowrap;isolation:isolate}
+.hero h1 span::after{content:"";position:absolute;left:0;right:0;bottom:.04em;height:.28em;background:var(--sun);opacity:.55;z-index:-1;border-radius:6px}
+.hero p.lead{font-size:18px;color:var(--mute);max-width:30em;margin:8px 0 0}
+.pstack{position:relative;aspect-ratio:5/4;max-width:560px;margin-left:auto;width:100%}
+.pstack img{display:block;object-fit:cover;background:var(--sea2)}
+.pstack .p1{position:absolute;inset:0 0 14% 10%;width:90%;height:86%;border-radius:28px;box-shadow:0 22px 50px #0a235038;transform:rotate(2deg)}
+.pstack .p2{position:absolute;left:0;bottom:0;width:42%;aspect-ratio:4/3;border-radius:20px;border:6px solid var(--card);box-shadow:0 14px 30px #0a235033;transform:rotate(-5deg)}
+.pstack .tag{position:absolute;right:4%;bottom:6%;background:var(--sun);color:#3a2a00;font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px;box-shadow:0 8px 20px #92400e33;transform:rotate(-3deg)}
+.pstack .tag2{position:absolute;left:3%;bottom:calc(31% + 8px);background:var(--card);color:var(--ink);font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;box-shadow:var(--sh);transform:rotate(-5deg)}
+.pstack .spark{position:absolute;right:-6px;top:-10px;width:64px;height:64px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:0 0 34px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--sh)}
+.stat b{display:block;font:400 34px/1.1 Jua,"Noto Sans KR";color:var(--sea)}.stat span{font-size:14px;color:var(--mute)}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.qt-tile{display:flex;align-items:center;gap:14px;padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;box-shadow:var(--sh);transition:transform .2s,border-color .2s;min-height:84px}
+.qt-tile:hover{transform:translateY(-3px);border-color:var(--sea)}
+.qt-tile .qi{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--sea2);color:var(--sea)}
+.qt-tile:nth-child(2) .qi,.qt-tile:nth-child(4) .qi{background:light-dark(#fff4d6,#2a2210);color:var(--gold-ink)}
+.qt-tile b{display:block;font-size:17px}.qt-tile small{display:block;font-size:13px;color:var(--mute)}
+.homegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-bottom:22px}
+.sec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;margin-bottom:6px}.sec-h a{font-weight:700;text-decoration:none;font-size:15px}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:10px}
+.strip a{display:block;border-radius:14px;overflow:hidden;aspect-ratio:1;background:var(--sea2);position:relative;text-decoration:none}
+.strip img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}.strip a:hover img{transform:scale(1.05)}
+.strip .aw{position:absolute;left:8px;top:8px}
+.band{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;padding:26px 28px;border-radius:24px;background:var(--deep);color:#fff;box-shadow:0 18px 40px #1f6fe033}
+.band h3{color:#fff;font-size:26px;margin:0 0 6px}.band p{margin:0;color:#ffffffd9}.band .btn{white-space:nowrap}
+@media(max-width:900px){.stats,.quick{grid-template-columns:repeat(2,minmax(0,1fr))}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.homegrid{grid-template-columns:1fr}}
+@media(max-width:700px){.hero .hgrid{grid-template-columns:1fr;gap:26px;padding:28px 0 22px}.pstack{max-width:none}.band{grid-template-columns:1fr;padding:22px}.stat b{font-size:28px}.qt-tile{padding:14px;gap:10px}.qt-tile .qi{width:40px;height:40px}.qt-tile b{font-size:15.5px}.qt-tile small{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.vwrap{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;margin-bottom:10px}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.consent ul{margin:0;padding-left:20px;font-size:14px;display:grid;gap:4px}.ck{display:flex;gap:8px;align-items:center;font-weight:500}.ck input{width:22px;height:22px;min-height:0}
+.abtn{all:unset;display:flex;flex-direction:column;cursor:pointer}.abtn:focus-visible{outline:3px solid var(--sun)}.aed{padding:0 12px 12px;gap:6px;flex-wrap:wrap}.f select{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 </style>
 </head>
 <body>
+<a class="skip" href="#" data-a="skip">본문 바로가기</a>
 <header><div class="wrap hd">
-  <a class="logo" href="#home"><svg width="38" height="38" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#ffc63d"/><path d="M20 7v26M12 15h16" stroke="#1f6fe0" stroke-width="4" stroke-linecap="round"/></svg><span>남부산 남노회<br>주일학교 연합회</span></a>
+  <a class="logo" href="#home"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fbbf24"/><path d="M20 7v26M12 15h16" stroke="#1f6fe0" stroke-width="4" stroke-linecap="round"/></svg><span>남부산 남노회<br>주일학교 연합회</span></a>
   <button class="burger" id="burger" aria-label="메뉴 열기">☰</button>
   <nav id="nav">
     <div class="mi" data-g="about"><a href="#churches">노회소개</a><div class="sub"><a href="#churches">소속교회</a><a href="#staff">임원진</a></div></div>
-    <div class="mi" data-g="news"><a href="#news">알림마당</a></div>
+    <div class="mi" data-g="news"><a href="#news">알림마당</a><div class="sub"><a href="#news">공지사항</a><a href="#docs">임원 자료실</a></div></div>
     <div class="mi" data-g="events"><a href="#events">주요행사</a><div class="sub" id="yearSub"></div></div>
     <div class="mi" data-g="survey"><a href="#survey">설문조사&amp;문의하기</a><div class="sub"><a href="#survey">설문조사</a><a href="#inquiry">문의하기</a></div></div>
     <div class="acct" id="acct"></div>
@@ -136,7 +184,7 @@ footer{background:var(--sea);color:#fff;padding:28px 0}
 </div></header>
 
 <div id="heroSlot"></div>
-<main><div class="wrap" id="main"></div></main>
+<main><div class="wrap" id="main" tabindex="-1"></div></main>
 
 <footer><div class="wrap">
   <div class="row between"><div><h3 style="margin:0">남부산 남노회 주일학교 연합회</h3><div class="note" style="color:#ffffffcc">다음 세대를 함께 세우는 교회학교 교류 공간</div></div></div>
@@ -177,7 +225,7 @@ async function load(){
  S.me=null;S.users=[];S.surveys=[];
  if(session){
   const {data:pr}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
-  if(pr){S.me={...pr,admin:pr.is_admin,joined:ymd(pr.created_at),kids:pr.kids||[]};
+  if(pr){S.me={...pr,admin:pr.is_admin,staff:pr.is_admin||pr.is_staff,joined:ymd(pr.created_at),kids:pr.kids||[]};
    const sv=await sb.from('surveys').select('*').order('id');S.surveys=(sv.data||[]).map(x=>({id:x.id,uid:x.user_id,date:ymd(x.created_at),by:x.by_name,role:x.role,church:x.church,answers:x.answers||[],sem:x.sem||[],general:x.general||{}}));
    if(pr.is_admin){const us=await sb.from('profiles').select('*').order('created_at');S.users=(us.data||[]).map(x=>({...x,joined:ymd(x.created_at),kids:x.kids||[]}))}}
  }
@@ -207,10 +255,19 @@ const dispName=(fd)=>{const u=user();return fd.get('disp')==='real'?u.name:(u.ni
 const V={};
 V.home=()=>{
  const n=[...S.news].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);const y=S.years[S.years.length-1];
- return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">
- <section class="card"><div class="row between"><h3>알림마당</h3><a href="#news">더보기</a></div>${n.map(p=>`<div class="post" style="padding:10px 0"><a href="#news" style="color:var(--ink);font-weight:700;text-decoration:none">${esc(p.title)}</a><div class="meta">${p.date}</div></div>`).join('')||'<div class="empty">아직 소식이 없어요</div>'}</section>
- <section class="card"><div class="row between"><h3>${y?y.year+'년 주요행사':'주요행사'}</h3><a href="#events">더보기</a></div><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">${y?y.events.map(e=>`<button class="card ev" data-go-ev="${y.year}|${e.id}">${evIcon(e.name)}<b>${esc(e.name)}</b><span class="meta">사진 ${e.photos.length+artOf(y.year,e).length} · 영상 ${e.videos.length}</span></button>`).join(''):''}</div></section>
- <section class="card" style="background:var(--sun);border:0;color:#3a2a00"><h3>여러분의 목소리를 들려주세요</h3><p>남부산 남노회의 2026년 주일학교 행사-사생대회, 성경필사대회, 성경고사·암송·찬양·율동대회-에 대한 여러분의 생각을 들려주세요.</p><a class="btn" href="#survey">설문조사 참여하기</a></section></div>`};
+ const sg=y&&y.events.find(e=>e.name==='사생대회');
+ const QI={ch:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v5M9.5 4.5h5M4 21V11l8-4 8 4v10"/><path d="M10 21v-5h4v5"/></svg>',nw:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a3 3 0 0 1 0 6M19 6a7 7 0 0 1 0 12"/></svg>',ev:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="m10 15 1.5 1.5L15 13"/></svg>',sv:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h6M9 14h4"/></svg>'};
+ return `<section class="quick" aria-label="바로가기">
+ <a class="qt-tile" href="#churches"><span class="qi" aria-hidden="true">${QI.ch}</span><span><b>소속교회</b><small>${S.churches.length}곳 교회 찾기</small></span></a>
+ <a class="qt-tile" href="#news"><span class="qi" aria-hidden="true">${QI.nw}</span><span><b>알림마당</b><small>연합회 새 소식</small></span></a>
+ <a class="qt-tile" href="#events"><span class="qi" aria-hidden="true">${QI.ev}</span><span><b>주요행사</b><small>사진·영상 보기</small></span></a>
+ <a class="qt-tile" href="#survey"><span class="qi" aria-hidden="true">${QI.sv}</span><span><b>설문조사</b><small>의견 들려주기</small></span></a></section>
+ <div class="homegrid">
+ <section class="card"><div class="sec-h"><h3>알림마당</h3><a href="#news">더보기 ›</a></div>${n.map(p=>`<div class="post" style="padding:12px 0"><a href="#news" style="color:var(--ink);font-weight:700;text-decoration:none">${esc(p.title)}</a><div class="meta">${p.date}</div></div>`).join('')||'<div class="empty">아직 소식이 없어요</div>'}</section>
+ <section class="card"><div class="sec-h"><h3>${y?y.year+'년 주요행사':'주요행사'}</h3><a href="#events">더보기 ›</a></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:10px">${y?y.events.map(e=>`<button class="card ev" style="box-shadow:none;padding:14px" data-go-ev="${y.year}|${e.id}">${evIcon(e.name)}<b>${esc(e.name)}</b><span class="meta">사진 ${e.photos.length+artOf(y.year,e).length} · 영상 ${e.videos.length}</span></button>`).join(''):''}</div></section></div>
+ ${sg?`<section class="card"><div class="sec-h"><h3>${y.year} 사생대회 수상작</h3><a href="#events" data-go-ev="${y.year}|${sg.id}">작품 ${ART.length}점 모두 보기 ›</a></div><p class="note" style="margin:0">아이들이 그린 성경 이야기를 만나 보세요.</p>
+ <div class="strip">${ART.slice(0,6).map(w=>`<a href="#events" data-go-ev="${y.year}|${sg.id}" aria-label="${esc(w.award)} ${esc(w.name)} 작품 (${esc(w.church)})"><img loading="lazy" src="images/${w.id}.jpg" alt=""><span class="aw ${w.award}">${w.award}</span></a>`).join('')}</div></section>`:''}
+ <section class="band"><div><h3>여러분의 목소리를 들려주세요</h3><p>2026년 사생대회, 성경필사대회, 성경고사·암송·찬양·율동대회에 대한 생각을 들려주시면 내년 행사 준비에 반영합니다.</p></div><a class="btn sun" href="#survey">설문조사 참여하기</a></section>`};
 V.churches=()=>{
  const regs=['전체',...[...new Set(S.churches.map(c=>region(c.addr)))]];
  return `<div class="crumb">노회소개</div><div class="row between"><h2>소속교회 <span class="note">${S.churches.length}곳</span></h2>${isAdmin()?'<button class="btn sm" data-a="addChurch">+ 교회 추가</button>':''}</div>
@@ -218,11 +275,45 @@ V.churches=()=>{
  <input id="chSearch" type="search" placeholder="교회 이름, 목사님 이름, 동네로 찾기" value="${esc(chQ)}" style="max-width:420px;margin-bottom:16px">
  <div class="grid" id="chGrid">${chCards()}</div>`};
 const chCards=()=>{const q=chQ.trim(),list=S.churches.filter(c=>(chR==='전체'||region(c.addr)===chR)&&(!q||(c.name+c.pastor+c.addr).includes(q)));return `${list.map(c=>`<div class="card"><h3>${esc(c.name)}</h3><div>담임목사 <b>${esc(c.pastor)}</b></div><div class="meta">${esc(c.addr)}</div><div class="meta">${c.zip?'우편번호 '+esc(c.zip):''}${c.tel?' · '+esc(c.tel):''}</div>${isAdmin()?`<div class="row" style="margin-top:10px"><button class="btn sm ghost" data-a="editChurch" data-id="${c.id}">수정</button><button class="btn sm del" data-a="delChurch" data-id="${c.id}">삭제</button></div>`:''}</div>`).join('')||'<div class="empty">찾는 교회가 없어요</div>'}`};
-V.staff=()=>`<div class="crumb">노회소개</div><div class="row between"><h2>제67기 임원조직</h2>${isAdmin()?'<button class="btn sm" data-a="addStaff">+ 임원 추가</button>':''}</div>
+V.staff=()=>`<div class="crumb">노회소개</div><div class="row between"><h2>제68기 임원조직</h2>${isAdmin()?'<button class="btn sm" data-a="addStaff">+ 임원 추가</button>':''}</div>
  <table class="stack staff"><thead><tr><th>직책</th><th>성명</th><th>교회명</th>${isAdmin()?'<th></th>':''}</tr></thead><tbody>${S.staff.map((s,i)=>`<tr class="${i&&S.staff[i-1].role===s.role?'same':''}"><td data-l="직책"><b>${i&&S.staff[i-1].role===s.role?'<span class="rep">'+esc(s.role)+'</span>':esc(s.role)}</b></td><td data-l="성명">${esc(s.name)}</td><td data-l="교회명">${esc(s.church)}</td>${isAdmin()?`<td><div class="row"><button class="btn sm ghost" data-a="editStaff" data-id="${s.id}">수정</button><button class="btn sm del" data-a="delStaff" data-id="${s.id}">삭제</button></div></td>`:''}</tr>`).join('')}</tbody></table>
  <div class="card" style="margin-top:22px;background:var(--sea2);border:0"><p style="margin:0">문의 사항은 각 교회 임원을 통해 문의하시거나 홈페이지 '<a href="#inquiry">문의하기</a>'에 글을 남겨주시면 연락드리겠습니다.</p></div>`;
 V.news=()=>`<div class="row between"><h2>알림마당</h2>${isAdmin()?'<button class="btn sm" data-a="addNews">+ 소식 쓰기</button>':''}</div>
  ${[...S.news].sort((a,b)=>b.date.localeCompare(a.date)).map(p=>`<article class="post"><h3>${esc(p.title)}</h3><div class="meta">${p.date} · 관리자</div><div class="body">${esc(p.body)}</div>${isAdmin()?`<div class="row" style="margin-top:8px"><button class="btn sm ghost" data-a="editNews" data-id="${p.id}">수정</button><button class="btn sm del" data-a="delNews" data-id="${p.id}">삭제</button></div>`:''}</article>`).join('')||'<div class="empty">등록된 소식이 없어요</div>'}`;
+/* 임원 자료실: Supabase staff_docs / staff_comments. 관리자가 임원 권한을 준 회원만 서버에서 읽고 쓸 수 있음 */
+let RM={docs:[],cmts:[],st:'idle',uid:null},rmOn=false;
+const isStaff=()=>!!(S.me&&S.me.staff);
+const nz=s=>String(s||'').replace(/\s/g,'');
+const staffMatch=u=>S.staff.some(s=>nz(String(s.name).replace(/\s*(장로|권사|시무집사|안수집사|집사|목사|전도사|강도사)$/,''))===nz(u.name)&&nz(s.church)===nz(u.church));
+async function loadRoom(force){
+ if(!isStaff()||RM.st==='loading')return;
+ if(RM.uid!==S.me.id){force=true;RM.uid=S.me.id}
+ if(RM.st==='ok'&&!force)return;
+ RM.st='loading';rerRoom();
+ try{const [d,c]=await Promise.all([sb.from('staff_docs').select('*').order('created_at',{ascending:false}),sb.from('staff_comments').select('*').order('created_at')]);
+  if(d.error||c.error)throw d.error||c.error;RM.docs=d.data||[];RM.cmts=c.data||[];RM.st='ok'}catch(e){console.error(e);RM.st='err'}
+ rerRoom()}
+function rerRoom(){const L=$('#docList');if(!L)return;const dr={},fa=document.activeElement,fk=fa&&fa.dataset?fa.dataset.cd:null;
+ L.querySelectorAll('textarea[data-cd]').forEach(x=>dr[x.dataset.cd]=x.value);L.innerHTML=roomList();
+ Object.entries(dr).forEach(([k,v])=>{const x=L.querySelector(`textarea[data-cd="${k}"]`);if(x){x.value=v;if(k===fk)x.focus()}})}
+V.docs=()=>`<div class="crumb">알림마당</div><div class="row between"><h2>임원 자료실</h2>${isStaff()?'<div class="row"><button class="btn sm ghost" data-a="roomReload">새로고침</button><button class="btn sm" data-a="addDoc">+ 자료 올리기</button></div>':''}</div>
+ <p class="note" style="margin-top:0">임원 회의 자료와 공문을 나누고, 자료마다 댓글로 의견을 주고받는 곳이에요.</p><div id="docList">${roomList()}</div>`;
+const roomList=()=>{
+ const u=user();
+ if(!u)return '<div class="empty">임원 자료실은 임원만 볼 수 있어요.<br><a href="#login">로그인</a>해 주세요.</div>';
+ if(!isStaff())return '<div class="empty">임원 자료실은 관리자가 임원 권한을 준 회원만 볼 수 있어요.<br>임원이신데 열리지 않으면 관리자에게 권한을 요청해 주세요.</div>';
+ if(RM.st==='err')return '<div class="empty">자료를 불러오지 못했어요.<br><button class="btn sm ghost" data-a="roomReload" style="margin-top:10px">다시 불러오기</button></div>';
+ if(RM.st!=='ok')return '<div class="empty">자료를 불러오는 중이에요…</div>';
+ if(!RM.docs.length)return '<div class="empty">아직 올라온 자료가 없어요. 첫 자료를 올려 주세요.</div>';
+ const mine=x=>isAdmin()||x.user_id===u.id;
+ return RM.docs.map(d=>{const cs=RM.cmts.filter(c=>c.doc_id===d.id);
+ return `<article class="doc"><h3 style="margin:0 0 4px">${esc(d.title)}</h3><div class="meta">${esc(d.by_name)} · ${ymd(d.created_at)}</div>${d.body?`<div style="white-space:pre-wrap;margin-top:8px">${esc(d.body)}</div>`:''}
+ <div class="row" style="margin-top:10px">${/^https:\/\//.test(d.link||'')?`<a class="btn sm ghost" href="${esc(d.link)}" target="_blank" rel="noopener">자료 링크 열기</a>`:''}${d.file_path?`<button class="btn sm ghost" data-a="openFile" data-id="${d.id}">첨부파일 받기${d.file_name?' · '+esc(d.file_name):''}</button>`:''}${mine(d)?`<button class="btn sm del" data-a="delDoc" data-id="${d.id}">자료 삭제</button>`:''}</div>
+ <section class="cmts" aria-label="${esc(d.title)} 댓글"><div class="qt" style="font-size:15px">댓글 ${cs.length}</div>${cs.map(c=>`<div class="cmt"><b>${esc(c.by_name)}</b> <span class="meta">${ymd(c.created_at)}</span>${mine(c)?` <button class="lnk" data-a="delCmt" data-id="${c.id}">삭제</button>`:''}<div>${esc(c.body)}</div></div>`).join('')}
+ <form class="cform" data-doc="${d.id}"><textarea data-cd="${d.id}" required maxlength="2000" placeholder="댓글을 남겨 주세요" aria-label="댓글 내용"></textarea><button class="btn sm">댓글 달기</button></form></section></article>`}).join('')};
+async function addCmt(f){const ta=f.querySelector('textarea'),body=ta.value.trim(),b=f.querySelector('button');if(!body||!isStaff())return;b.disabled=true;
+ try{await q(sb.from('staff_comments').insert({doc_id:+f.dataset.doc,body,by_name:S.me.nick||S.me.name}));ta.value='';toast('댓글을 달았어요');RM.st='idle';await loadRoom(true)}catch(e){toast(e.message)}b.disabled=false}
+
 const ART=[["01", "최우수", "새누리교회", "한유은"], ["02", "우수", "신부산교회", "김시온"], ["03", "우수", "신부산교회", "김에셀"], ["04", "장려", "새누리교회", "황효은"], ["05", "장려", "신부산교회", "한소은"], ["06", "장려", "신부산교회", "최혜리"], ["07", "장려", "남부산교회", "최세인"], ["08", "장려", "남부산교회", "백하연"], ["09", "장려", "재송제일교회", "김하늘"], ["10", "입선", "재송제일교회", "김우주"], ["11", "입선", "재송제일교회", "김영광"], ["12", "입선", "재송제일교회", "임사랑"], ["13", "입선", "재송제일교회", "최지환"], ["14", "입선", "새누리교회", "김가온"], ["15", "입선", "신부산교회", "채지율"], ["16", "입선", "남부산교회", "김하준"], ["17", "입선", "새누리교회", "김윤슬"], ["18", "입선", "남부산교회", "김주은"], ["19", "입선", "남부산교회", "김모건"], ["20", "입선", "신부산교회", "성하윤"], ["21", "입선", "신부산교회", "김민서"], ["22", "입선", "성산교회", "한재이"], ["23", "입선", "신부산교회", "최다희"], ["24", "입선", "신부산교회", "이시온"], ["25", "입선", "신부산교회", "최시우"], ["26", "입선", "신부산교회", "박주아"], ["27", "입선", "신부산교회", "김하준"], ["28", "입선", "신부산교회", "김주한"], ["29", "입선", "신부산교회", "김민희"], ["30", "입선", "성은교회", "강설아"], ["31", "입선", "신부산교회", "박준우"], ["32", "입선", "남부산교회", "이혜지"]].map(a=>({id:a[0],award:a[1],church:a[2],name:a[3]}));
 const AWARDS=['전체','최우수','우수','장려','입선'];let artF='전체',lbI=0;
 const ACATS=['현장','성경고사','찬양율동','시상식','기타'],PCN={'현장':'행사 현장','성경고사':'성경고사','찬양율동':'찬양·율동','시상식':'시상식','기타':'기타'};let alF='전체',lbK='art';
@@ -386,36 +477,23 @@ V.admin=()=>{
  return `<h2>관리자 페이지</h2><p class="note">각 메뉴 화면에서도 수정·삭제 버튼으로 바로 고칠 수 있어요.</p>
  <div class="row" style="margin:12px 0 24px"><a class="btn sm" href="#news">소식 쓰기</a><a class="btn sm" href="#churches">소속교회 관리</a><a class="btn sm" href="#staff">임원진 관리</a><a class="btn sm" href="#events">행사·사진 관리</a><a class="btn sm" href="#inquiry">문의 답변</a><a class="btn sm sun" href="#preview">설문지 미리보기</a></div>
  <section class="card" style="margin-bottom:18px"><div class="row between"><h3>설문 결과</h3><span>응답 ${S.surveys.length}건</span></div>${svReport()}</section>
- <section class="card"><h3>회원 목록 (${S.users.length}명)</h3>${S.users.length?`<table class="stack"><thead><tr><th>이름</th><th>닉네임</th><th>전화번호</th><th>성별/나이</th><th>소속교회</th><th>직분</th><th>가입일</th></tr></thead><tbody>${S.users.map(u=>`<tr><td data-l="이름">${esc(u.name)}</td><td data-l="닉네임">${esc(u.nick)}</td><td data-l="전화번호">${esc(u.phone)}</td><td data-l="성별/나이">${u.sex} · ${u.age}</td><td data-l="소속교회">${esc(u.church)}</td><td data-l="직분">${esc(roleText(u))}</td><td data-l="가입일">${u.joined}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">아직 가입한 회원이 없어요</div>'}</section>`};
+ <section class="card"><h3>회원 목록 (${S.users.length}명)</h3><p class="note">'임원 권한 주기'를 누른 회원만 임원 자료실을 볼 수 있어요. ★ 표시는 이름과 소속교회가 임원조직 명단과 같은 회원이에요.</p>${S.users.length?`<table class="stack"><thead><tr><th>이름</th><th>닉네임</th><th>전화번호</th><th>성별/나이</th><th>소속교회</th><th>직분</th><th>가입일</th><th>임원 자료실</th></tr></thead><tbody>${S.users.map(u=>`<tr><td data-l="이름">${esc(u.name)}</td><td data-l="닉네임">${esc(u.nick)}</td><td data-l="전화번호">${esc(u.phone)}</td><td data-l="성별/나이">${u.sex} · ${u.age}</td><td data-l="소속교회">${esc(u.church)}</td><td data-l="직분">${esc(roleText(u))}</td><td data-l="가입일">${u.joined}</td><td data-l="임원 자료실">${u.is_admin?'<span class="note">관리자</span>':`<button class="btn sm ${u.is_staff?'del':'ghost'}" data-a="toggleStaff" data-id="${u.id}">${u.is_staff?'권한 해제':(staffMatch(u)?'임원 권한 주기 ★':'임원 권한 주기')}</button>`}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">아직 가입한 회원이 없어요</div>'}</section>`};
 
-const HERO=`<section class="hero"><div class="wrap hgrid"><div><h1>함께 자라는<br><span class="nw">남부산남노회</span> <span class="nw">주일학교</span></h1><div class="acts"><a class="btn sun" href="#events">주요행사 보기</a><a class="btn ghost" href="#signup">회원가입</a></div></div>
-<svg class="scene" viewBox="0 0 600 380" role="img" aria-label="스케치북과 크레파스, 성경과 필사 노트가 놓인 책상"><defs><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcebff"/><stop offset="1" stop-color="#eef5ff"/></linearGradient><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8b67c"/><stop offset="1" stop-color="#c98c4f"/></linearGradient><linearGradient id="ws" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc4ff"/><stop offset="1" stop-color="#cfe6ff"/></linearGradient><filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#5a3a1a" flood-opacity=".28"/></filter>
-<g id="cr"><rect width="44" height="9" rx="2"/><path d="M44 0l11 4.5L44 9z"/><rect x="8" width="22" height="9" fill="#fff" opacity=".35"/></g></defs>
-<rect width="600" height="380" fill="url(#wl)"/>
-<g><rect x="38" y="24" width="150" height="120" rx="6" fill="#fff"/><rect x="48" y="34" width="130" height="100" rx="3" fill="url(#ws)"/><circle cx="150" cy="62" r="14" fill="#ffc63d"/><ellipse cx="88" cy="70" rx="24" ry="8" fill="#fff"/><path d="M48 118c30-14 70-14 130-4v20H48z" fill="#86cf72"/><path d="M113 34v100M48 84h130" stroke="#fff" stroke-width="6"/></g>
-<g transform="translate(240 166)"><path d="M-14 0h28l-4 30h-20z" fill="#f2553c"/><path d="M0 0c-2-14 2-26-1-38" stroke="#4fa85a" stroke-width="3" fill="none"/><path d="M-1-26c-12-8-20-2-20-2s8 8 20 2M-1-34c10-10 20-4 20-4s-8 10-20 4" fill="#6cc56a"/></g>
-<g class="note"><g fill="#1f6fe0"><path d="M430 70v38" stroke="#1f6fe0" stroke-width="3"/><ellipse cx="424" cy="110" rx="8" ry="6"/><path d="M430 70q14 4 14 18" stroke="#1f6fe0" stroke-width="3" fill="none"/></g>
-<g fill="#f2553c"><path d="M500 52v36M524 46v36M500 52l24-6" stroke="#f2553c" stroke-width="3" fill="none"/><ellipse cx="494" cy="90" rx="8" ry="6"/><ellipse cx="518" cy="84" rx="8" ry="6"/></g>
-<g fill="#ffb100"><path d="M556 112v28" stroke="#ffb100" stroke-width="3"/><ellipse cx="551" cy="142" rx="7" ry="5"/></g></g>
-<path d="M0 196H600V380H0z" fill="url(#dk)"/><rect y="192" width="600" height="8" fill="#b7793f"/><path d="M0 230h600M0 290h600M0 350h600" stroke="#d29a5c" stroke-width="1.5" opacity=".6"/>
-<g transform="translate(46 200) rotate(-6)" filter="url(#sh)"><rect width="236" height="156" rx="4" fill="#fff"/><rect y="0" width="236" height="14" fill="#f2553c"/>
-<g fill="#5b6782"><circle cx="20" cy="7" r="3"/><circle cx="40" cy="7" r="3"/><circle cx="60" cy="7" r="3"/><circle cx="80" cy="7" r="3"/><circle cx="100" cy="7" r="3"/><circle cx="120" cy="7" r="3"/><circle cx="140" cy="7" r="3"/><circle cx="160" cy="7" r="3"/><circle cx="180" cy="7" r="3"/><circle cx="200" cy="7" r="3"/><circle cx="220" cy="7" r="3"/></g>
-<circle cx="196" cy="44" r="16" fill="#ffc63d"/><path d="M196 20v-4M220 44h4M213 27l3-3M213 61l3 3" stroke="#ffc63d" stroke-width="3" stroke-linecap="round"/>
-<path d="M10 138c40-30 120-36 216-14v24H10z" fill="#86cf72"/>
-<g transform="translate(58 66)"><rect y="22" width="46" height="38" fill="#fff" stroke="#5b6782" stroke-width="2"/><path d="M-6 24L23 0l29 24z" fill="#f2553c"/><path d="M23 0v-18M16-11h14" stroke="#ffb100" stroke-width="3" stroke-linecap="round"/><rect x="16" y="38" width="14" height="22" rx="7" fill="#1f6fe0"/></g>
-<g transform="translate(140 100)"><circle r="8" fill="#f6c9a0"/><path d="M-10 10h20l4 26h-28z" fill="#ffc63d"/><g transform="translate(30 2)"><circle r="8" fill="#e8b48a"/><path d="M-10 10h20l4 26h-28z" fill="#1f6fe0"/></g><path d="M10 20h12" stroke="#5b6782" stroke-width="3" stroke-linecap="round"/></g></g>
-<g filter="url(#sh)"><g transform="translate(286 296)"><rect width="72" height="48" rx="4" fill="#ffc63d"/><g transform="translate(6 -14)"><rect width="9" height="22" fill="#f2553c"/><rect x="12" width="9" height="28" fill="#1f6fe0" y="-6"/><rect x="24" width="9" height="20" fill="#4fa85a" y="2"/><rect x="36" width="9" height="26" fill="#8e5cd9" y="-4"/><rect x="48" width="9" height="22" fill="#ff8a3d"/></g><rect y="14" width="72" height="34" rx="4" fill="#ffd25c"/><path d="M14 31h44" stroke="#c98c00" stroke-width="3" stroke-linecap="round"/></g>
-<use href="#cr" fill="#f2553c" transform="translate(272 362) rotate(-18)"/><use href="#cr" fill="#1f6fe0" transform="translate(206 356) rotate(8)"/><use href="#cr" fill="#4fa85a" transform="translate(372 356) rotate(-160)"/></g>
-<g transform="translate(372 206)" filter="url(#sh)"><path d="M0 10L100 0l100 10v78L100 80 0 88z" fill="#7a2e2e"/><path d="M6 12q46-10 94-4v70q-48-6-94 4z" fill="#fffaf0"/><path d="M194 12q-46-10-94-4v70q48-6 94 4z" fill="#fff5e3"/><path d="M100 8v70" stroke="#d8c7a6" stroke-width="2"/><g stroke="#b9ad97" stroke-width="2" stroke-linecap="round"><path d="M18 26h66M18 36h70M18 46h62M18 56h68M18 66h54M116 26h66M114 36h70M116 46h60M114 56h68M116 66h50"/></g><path d="M150 -2v22l-5-5-5 5V-2" fill="#f2553c" transform="translate(4 8)"/></g>
-<g transform="translate(410 278) rotate(5)" filter="url(#sh)"><rect width="164" height="92" rx="4" fill="#fff"/><rect width="14" height="92" rx="4" fill="#1f6fe0"/><g stroke="#cfe0f7" stroke-width="1.5"><path d="M22 20h134M22 34h134M22 48h134M22 62h134M22 76h134"/></g><g fill="none" stroke="#1f4fa8" stroke-width="2" stroke-linecap="round"><path d="M26 16q4-6 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0"/><path d="M26 30q4-6 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0"/><path d="M26 44q4-6 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0"/><path d="M26 58q4-6 8 0t8 0 8 0 8 0 8 0"/></g></g>
-<g transform="translate(470 334) rotate(-28)" filter="url(#sh)"><rect width="96" height="9" rx="2" fill="#ffc63d"/><path d="M96 0l14 4.5L96 9z" fill="#f2d3a8"/><path d="M106 3l4 1.5-4 1.5z" fill="#333"/><rect x="-10" width="10" height="9" rx="2" fill="#f28aa0"/><rect x="-2" width="5" height="9" fill="#b7b7b7"/></g>
-</svg></div></section>`;
+const HERO=()=>`<section class="hero"><div class="wrap"><div class="hgrid"><div>
+<span class="kicker"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M6 9h12"/></svg>남부산 남노회 주일학교 연합회</span>
+<h1>함께 자라는<br><span>남노회 주일학교</span></h1>
+<p class="lead">${S.churches.length}개 교회의 어린이와 선생님이 말씀과 찬양으로 하나 되는 곳. 행사 소식과 사진, 설문을 한곳에서 만나요.</p>
+<div class="acts"><a class="btn sun" href="#events">주요행사 보기</a>${user()?'<a class="btn ghost" href="#survey">설문조사 참여</a>':'<a class="btn ghost" href="#signup">회원가입</a>'}</div></div>
+<div class="pstack"><img class="p1" src="praise/07.jpg" alt="2026 찬양율동대회에서 어린이들이 다 함께 손을 높이 들고 찬양하는 모습"><img class="p2" src="images/01.jpg" alt="2026 사생대회 최우수 작품"><span class="tag2">사생대회 최우수</span><span class="tag">2026 찬양·율동대회</span>
+<svg class="spark" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l6 20 20 8-20 8-6 20-6-20-20-8 20-8z" fill="#fbbf24"/></svg></div></div>
+<div class="stats" role="list"><div class="stat" role="listitem"><b>${S.churches.length}</b><span>소속교회</span></div><div class="stat" role="listitem"><b>${(S.years[S.years.length-1]||{events:[]}).events.length}</b><span>${(S.years[S.years.length-1]||{}).year||''}년 연합행사</span></div><div class="stat" role="listitem"><b>${ART.length}</b><span>사생대회 작품</span></div><div class="stat" role="listitem"><b>${S.years.reduce((n,y)=>n+y.events.reduce((m,e)=>m+e.photos.length,0),0)}</b><span>행사 앨범 사진</span></div></div>
+</div></section>`;
 
 function render(){
  const r=(location.hash.slice(1)||'home');const view=V[r]?r:'home';
- $('#heroSlot').innerHTML=view==='home'?HERO:'';
+ $('#heroSlot').innerHTML=view==='home'?HERO():'';
  $('#main').innerHTML=S.loaded?V[view]():'<div class="empty">불러오는 중이에요…</div>';
- const grp={churches:'about',staff:'about',news:'news',events:'events',survey:'survey',inquiry:'survey'}[view];
+ const grp={churches:'about',staff:'about',news:'news',docs:'news',events:'events',survey:'survey',inquiry:'survey'}[view];
  document.querySelectorAll('.mi').forEach(m=>m.classList.toggle('on',m.dataset.g===grp));
  $('#yearSub').innerHTML=[...S.years].sort((a,b)=>b.year-a.year).map(y=>`<a href="#events" data-y="${y.year}">${y.year}년</a>`).join('');
  const u=user();
@@ -423,11 +501,13 @@ function render(){
  $('#cToday').textContent=S.counts.today;$('#cTotal').textContent=S.counts.total;
  $('#nav').classList.remove('open');
  if(view==='mypage'&&u&&!u.admin)fillUser(u);
+ if(view==='docs'&&S.loaded){loadRoom(!rmOn);rmOn=true}else rmOn=false;
 }
 const byId=(arr,id)=>arr.find(x=>String(x.id)===String(id));
 const curY=()=>S.years.find(x=>x.year===ev.year),curE=()=>curY()&&curY().events.find(x=>x.id===+ev.event);
 const A={
  withdraw(){modal(`<h3>정말 탈퇴할까요?</h3><p>확인을 위해 비밀번호를 입력해 주세요. 탈퇴 후에는 되돌릴 수 없어요.</p><form class="f" id="wd"><label>비밀번호<input name="pw" type="password" required></label><div class="row"><button class="btn del">탈퇴하기</button><button type="button" class="btn ghost" data-close>취소</button></div></form>`)},
+ skip(){$('#main').focus()},
  pvRole(k){pv=k;render()},
  pvAll(){document.querySelectorAll('#sv input[name=ev],#sv input[name=sem],#sv input[name^=m]').forEach(x=>{x.checked=true;x.dispatchEvent(new Event('change',{bubbles:true}))})},
  artF(a){artF=a;render()},
@@ -458,7 +538,25 @@ const A={
  addVideo(){form('동영상 추가',[{k:'title',label:'영상 제목'},{k:'url',label:'유튜브 또는 구글드라이브 영상 주소',type:'url'}],o=>{if(!o.url)throw new Error('영상 주소를 입력해 주세요');return q(sb.from('media').insert({event_id:curE().id,kind:'video',url:o.url,title:o.title}))})},
  delVideo(id){ask('이 동영상을 삭제할까요?',()=>q(sb.from('media').delete().eq('id',id)))},
  reply(id){const x=byId(S.inquiries,id);form('답변',[{k:'reply',label:'답변 내용',type:'textarea',v:x.reply}],o=>q(sb.from('inquiries').update({reply:o.reply}).eq('id',x.id)))},
- delIq(id){ask('이 문의를 삭제할까요?',()=>q(sb.from('inquiries').delete().eq('id',id)))}
+ delIq(id){ask('이 문의를 삭제할까요?',()=>q(sb.from('inquiries').delete().eq('id',id)))},
+ roomReload(){RM.st='idle';loadRoom(true)},
+ addDoc(){if(!isStaff())return;modal(`<h3>자료 올리기</h3><form class="f" id="df"><label>제목<input name="title" required maxlength="200"></label><label>설명<textarea name="body" maxlength="5000"></textarea></label><label>자료 링크 <span class="note">구글 드라이브 등, https:// 로 시작 (선택)</span><input name="link" type="url" placeholder="https://"></label><label>첨부파일 <span class="note">한글·PDF·엑셀·사진 등, 20MB까지 (선택)</span><input name="file" type="file"></label><div class="row"><button class="btn">올리기</button><button type="button" class="btn ghost" data-close>취소</button></div></form>`);
+  $('#df').addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.target),b=e.target.querySelector('button');
+   const title=String(fd.get('title')||'').trim(),body=String(fd.get('body')||'').trim(),link=String(fd.get('link')||'').trim(),f=fd.get('file');
+   if(!title)return toast('제목을 입력해 주세요');if(link&&!/^https:\/\//.test(link))return toast('링크는 https:// 로 시작해야 해요');
+   if(f&&f.size>20*1024*1024)return toast('첨부파일은 20MB까지 올릴 수 있어요');
+   b.disabled=true;b.textContent='올리는 중…';let path=null;
+   try{if(f&&f.size){const ext=(String(f.name).match(/\.([A-Za-z0-9]{1,8})$/)||[,'bin'])[1].toLowerCase();path=`${S.me.id}/${Date.now()}.${ext}`;
+     const {error}=await sb.storage.from('staff-docs').upload(path,f,{contentType:f.type||'application/octet-stream'});if(error)throw new Error('첨부파일을 올리지 못했어요')}
+    await q(sb.from('staff_docs').insert({title,body,link,by_name:S.me.nick||S.me.name,file_path:path,file_name:path?String(f.name).slice(0,200):null}));
+    close();toast('자료를 올렸어요');RM.st='idle';loadRoom(true)}
+   catch(err){if(path)sb.storage.from('staff-docs').remove([path]);toast(err.message);b.disabled=false;b.textContent='올리기'}})},
+ async openFile(id){const d=RM.docs.find(x=>String(x.id)===String(id));if(!d||!d.file_path)return;
+  const {data,error}=await sb.storage.from('staff-docs').createSignedUrl(d.file_path,120,{download:d.file_name||true});
+  if(error||!data)return toast('파일을 받지 못했어요');location.href=data.signedUrl},
+ delDoc(id){const d=RM.docs.find(x=>String(x.id)===String(id));ask('이 자료와 달린 댓글을 모두 삭제할까요?',async()=>{await q(sb.from('staff_docs').delete().eq('id',d.id));if(d.file_path)await sb.storage.from('staff-docs').remove([d.file_path]);RM.st='idle'})},
+ delCmt(id){ask('이 댓글을 삭제할까요?',async()=>{await q(sb.from('staff_comments').delete().eq('id',+id));RM.st='idle'})},
+ toggleStaff(id){const u=S.users.find(x=>x.id===id);if(!u)return;q(sb.from('profiles').update({is_staff:!u.is_staff}).eq('id',id)).then(async()=>{await load();render();toast(u.is_staff?`${u.name}님의 임원 권한을 해제했어요`:`${u.name}님에게 임원 권한을 주었어요`)}).catch(e=>toast(e.message))}
 };
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(b){e.preventDefault();A[b.dataset.a](b.dataset.id);return}
@@ -489,6 +587,7 @@ const busy=(f,on)=>{const b=f.querySelector('button:not([type=button])');if(b)b.
 const kidsOf=o=>o.role==='학부모'?Array.from({length:+o.kids},(_,i)=>o['kid'+i]):[];
 document.addEventListener('submit',async e=>{
  const f=e.target,fd=new FormData(f);
+ if(f.classList.contains('cform')){e.preventDefault();return addCmt(f)}
  if(f.id==='lg'){e.preventDefault();busy(f,true);
   const {error}=await sb.auth.signInWithPassword({email:emailOf(fd.get('phone')),password:fd.get('pw')});busy(f,false);
   if(error)return toast('전화번호 또는 비밀번호가 맞지 않아요');await load();toast((S.me?S.me.name:'')+'님 환영해요');location.hash=S.me&&S.me.admin?'#admin':'#home';render()}
