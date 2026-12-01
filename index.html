@@ -498,13 +498,10 @@ V.admin=()=>{
  <section class="card"><h3>회원 목록 (${S.users.length}명)</h3><p class="note">'임원 권한 주기'를 누른 회원만 임원 자료실을 볼 수 있어요. ★ 표시는 이름과 소속교회가 임원조직 명단과 같은 회원이에요.</p>${S.users.length?`<table class="stack"><thead><tr><th>이름</th><th>닉네임</th><th>전화번호</th><th>성별/나이</th><th>소속교회</th><th>직분</th><th>가입일</th><th>임원 자료실</th></tr></thead><tbody>${S.users.map(u=>`<tr><td data-l="이름">${esc(u.name)}</td><td data-l="닉네임">${esc(u.nick)}</td><td data-l="전화번호">${esc(u.phone)}</td><td data-l="성별/나이">${u.sex} · ${u.age}</td><td data-l="소속교회">${esc(u.church)}</td><td data-l="직분">${esc(roleText(u))}</td><td data-l="가입일">${u.joined}</td><td data-l="임원 자료실">${u.is_admin?'<span class="note">관리자</span>':`<button class="btn sm ${u.is_staff?'del':'ghost'}" data-a="toggleStaff" data-id="${u.id}">${u.is_staff?'권한 해제':(staffMatch(u)?'임원 권한 주기 ★':'임원 권한 주기')}</button>`}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">아직 가입한 회원이 없어요</div>'}</section>`};
 
 const HERO=()=>`<section class="hero"><div class="wrap"><div class="hgrid"><div>
-<span class="kicker"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M6 9h12"/></svg>남부산 남노회 주일학교 연합회</span>
 <h1>함께 자라는<br><span>남노회 주일학교</span></h1>
-<p class="lead">${S.churches.length}개 교회의 어린이와 선생님이 말씀과 찬양으로 하나 되는 곳. 행사 소식과 사진, 설문을 한곳에서 만나요.</p>
 <div class="acts"><a class="btn sun" href="#events">주요행사 보기</a>${user()?'<a class="btn ghost" href="#survey">설문조사 참여</a>':'<a class="btn ghost" href="#signup">회원가입</a>'}</div></div>
 <div class="pstack"><img class="p1" src="praise/07.jpg" alt="2026 찬양율동대회에서 어린이들이 다 함께 손을 높이 들고 찬양하는 모습"><img class="p2" src="images/01.jpg" alt="2026 사생대회 최우수 작품"><span class="tag2">사생대회 최우수</span><span class="tag">2026 찬양·율동대회</span>
 <svg class="spark" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l6 20 20 8-20 8-6 20-6-20-20-8 20-8z" fill="#fbbf24"/></svg></div></div>
-<div class="stats" role="list"><div class="stat" role="listitem"><b>${S.churches.length}</b><span>소속교회</span></div><div class="stat" role="listitem"><b>${(S.years[S.years.length-1]||{events:[]}).events.length}</b><span>${(S.years[S.years.length-1]||{}).year||''}년 연합행사</span></div><div class="stat" role="listitem"><b>${ART.length}</b><span>사생대회 작품</span></div><div class="stat" role="listitem"><b>${S.years.reduce((n,y)=>n+y.events.reduce((m,e)=>m+e.photos.length,0),0)}</b><span>행사 앨범 사진</span></div></div>
 </div></section>`;
 
 function render(){
