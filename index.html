@@ -449,12 +449,12 @@ const CONSENT=`<div class="box consent"><b>개인정보 수집·이용 동의 (�
  <label class="ck"><input type="checkbox" name="agree" required> 위 내용에 동의합니다</label>
  <label class="ck"><input type="checkbox" name="age14" required> 만 14세 이상이거나, 만 14세 미만인 경우 보호자의 동의를 받았습니다</label></div>`;
 V.signup=()=>`<h2>회원가입</h2>${userForm('su',false)}`;
-V.mypage=()=>{const u=user();if(!u)return needLogin('마이페이지');if(isAdmin())return V.admin();
+V.mypage=()=>{const u=user();if(!u)return needLogin('마이페이지');
  const mySv=S.surveys.filter(x=>x.uid===u.id).length,myIq=S.inquiries.filter(x=>x.uid===u.id);
  return `<h2>마이페이지</h2><div class="grid" style="margin-bottom:24px"><div class="card"><div class="meta">회원 정보</div><h3>${esc(u.name)} <span class="note">(${esc(u.nick)})</span></h3><div>${esc(u.church)} · ${esc(roleText(u))}</div><div class="meta">${esc(u.phone)} · ${u.sex} · ${u.age} · 가입일 ${u.joined}</div></div>
  <div class="card"><div class="meta">나의 활동</div><h3>설문 ${mySv}건 · 문의 ${myIq.length}건</h3><div class="row"><a class="btn sm ghost" href="#survey">설문 참여</a><a class="btn sm ghost" href="#inquiry">문의하기</a></div></div></div>
  <section class="card" style="margin-bottom:24px"><h3>정보 수정</h3>${userForm('mp',true)}</section>
- <section class="card"><h3>회원탈퇴</h3><p>탈퇴하면 회원 정보와 내가 남긴 문의글이 삭제됩니다. 설문 응답은 행사 개선 통계를 위해 이름 없이 '탈퇴 회원'으로 남습니다.</p><button class="btn del" data-a="withdraw">회원탈퇴</button></section>`};
+ <section class="card"><h3>회원탈퇴</h3><p>탈퇴하면 회원 정보와 내가 남긴 문의글이 삭제됩니다. 설문 응답은 행사 개선 통계를 위해 이름 없이 '탈퇴 회원'으로 남습니다.</p>${u.admin?'<p class="note" style="color:#c0392b">관리자 계정이에요. 탈퇴하면 관리자 권한도 함께 사라지니, 다른 관리자가 있는지 먼저 확인해 주세요.</p>':''}<button class="btn del" data-a="withdraw">회원탈퇴</button></section>`};
 function fillUser(u){const f=$('#mp');if(!f)return;['name','nick','phone','age','church','role'].forEach(k=>f.elements[k].value=u[k]||'');
  const sx=f.querySelector(`[name=sex][value="${u.sex}"]`);if(sx)sx.checked=true;$('#roleBox').innerHTML=roleBox(u.role);
  if(f.elements.sub)f.elements.sub.value=u.sub;if(u.role==='학부모'){f.elements.kids.value=u.kids.length;$('#kidG').innerHTML=kidRows(u.kids.length);u.kids.forEach((g,i)=>f.elements['kid'+i].value=g)}}
@@ -519,10 +519,10 @@ function render(){
  document.querySelectorAll('.mi').forEach(m=>m.classList.toggle('on',m.dataset.g===grp));
  $('#yearSub').innerHTML=[...S.years].sort((a,b)=>b.year-a.year).map(y=>`<a href="#events" data-y="${y.year}">${y.year}년</a>`).join('');
  const u=user();
- $('#acct').innerHTML=u?`<span style="padding:0 6px">${esc(u.nick||u.name)}님</span>${u.admin?'<div class="mi"><a href="#admin">관리자</a></div>':'<div class="mi"><a href="#mypage">마이페이지</a></div>'}<button class="btn sm sun" data-a="logout">로그아웃</button>`:`<div class="mi"><a href="#login">로그인</a></div><a class="btn sm sun" href="#signup">회원가입</a>`;
+ $('#acct').innerHTML=u?`<a href="#mypage" style="padding:0 6px;color:inherit;text-decoration:none">${esc(u.nick||u.name)}님</a>${u.admin?'<div class="mi"><a href="#admin">관리자</a></div>':''}<div class="mi"><a href="#mypage">마이페이지</a></div><button class="btn sm sun" data-a="logout">로그아웃</button>`:`<div class="mi"><a href="#login">로그인</a></div><a class="btn sm sun" href="#signup">회원가입</a>`;
  $('#cToday').textContent=S.counts.today;$('#cTotal').textContent=S.counts.total;
  $('#nav').classList.remove('open');
- if(view==='mypage'&&u&&!u.admin)fillUser(u);
+ if(view==='mypage'&&u)fillUser(u);
  if(view==='docs'&&S.loaded){loadRoom(!rmOn);rmOn=true}else rmOn=false;
 }
 const byId=(arr,id)=>arr.find(x=>String(x.id)===String(id));
