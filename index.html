@@ -76,6 +76,14 @@ th{font-size:14px;color:var(--mute);font-weight:500}
 .cmts{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:grid;gap:10px}
 .chip.s{min-height:34px;padding:0 14px;font-size:14px;border-width:1px}
 .rmbar{display:grid;gap:8px;margin:0 0 16px}.rmbar .row{gap:6px}
+.rm-years{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--line);scrollbar-width:none}
+.rm-yr{flex:none;background:none;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;padding:10px 16px 8px;font:22px Jua,"Noto Sans KR";color:var(--mute);cursor:pointer}
+.rm-yr:hover{color:var(--ink)}
+.rm-yr.on{color:var(--sea);border-bottom-color:var(--sea)}
+.rm-cats{display:grid;gap:8px;background:var(--sea2);border-left:5px solid var(--sea);border-radius:0 14px 14px 0;padding:12px 14px}
+.rm-lbl{font-size:13px;font-weight:700;color:var(--mute)}
+.rm-sub2{display:grid;gap:6px;margin:4px 0 0 10px;padding:8px 0 2px 12px;border-left:2px dashed var(--sea)}
+.rm-sub2 .chip.s{min-height:30px;font-size:13px;padding:0 12px}
 .dlist{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);overflow:hidden}
 .dlist .doc{border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;margin:0;padding:14px 18px}.dlist .doc:last-child{border-bottom:0}
 .dlist .cmts{margin-top:4px;padding-top:0;border-top:0}.dlist .cmts>summary{font-size:13px;color:var(--mute);cursor:pointer}
@@ -322,10 +330,11 @@ const roomList=()=>{
  if(q){list=RM.docs.filter(d=>String(d.title).includes(q)||String(d.body||'').includes(q));head=`<p class="note">'${esc(q)}' 검색 결과 ${list.length}건 (모든 연도)</p>`}
  else{
   const yd=RM.docs.filter(d=>d.year===rmY);
-  head=chipRow('연도',RYRS().map(y=>[String(y),y+'년']),String(rmY),'roomYear')
-   +chipRow('분류',[['전체','전체'],...RCATS.map(c=>[c,c])],rmC,'roomCat');
+  const yrs=`<div class="rm-years" role="group" aria-label="연도">${RYRS().map(y=>`<button class="rm-yr ${y===rmY?'on':''}" data-a="roomYear" data-id="${y}" aria-pressed="${y===rmY}">${y}년</button>`).join('')}</div>`;
+  let sub='';
   list=rmC==='전체'?yd:yd.filter(d=>d.category===rmC);
-  if(rmC==='교사강습회'){head+=chipRow('교사강습회 세부 분류',[['전체','전체'],...RSUBS.map(s=>[s,s])],rmS,'roomSub');if(rmS!=='전체')list=list.filter(d=>(d.sub||'기타')===rmS)}
+  if(rmC==='교사강습회'){sub=`<div class="rm-sub2"><span class="rm-lbl">└ 교사강습회 세부</span>${chipRow('교사강습회 세부 분류',[['전체','전체'],...RSUBS.map(s=>[s,s])],rmS,'roomSub')}</div>`;if(rmS!=='전체')list=list.filter(d=>(d.sub||'기타')===rmS)}
+  head=yrs+`<div class="rm-cats"><span class="rm-lbl">${rmY}년 자료 분류</span>${chipRow('분류',[['전체','전체'],...RCATS.map(c=>[c,c])],rmC,'roomCat')}${sub}</div>`;
  }
  head=`<div class="rmbar">${head}</div>`;
  if(!list.length)return head+`<div class="empty">${q?'찾는 자료가 없어요.':`${rmY}년 ${rmC==='전체'?'':rmC+' '}자료가 아직 없어요.`}</div>`;
