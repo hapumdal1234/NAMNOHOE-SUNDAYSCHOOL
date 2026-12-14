@@ -182,7 +182,7 @@ footer{background:var(--deep);color:#fff;padding:32px 0}
 .vwrap{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;margin-bottom:10px}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .consent ul{margin:0;padding-left:20px;font-size:14px;display:grid;gap:4px}.ck{display:flex;gap:8px;align-items:center;font-weight:500}.ck input{width:22px;height:22px;min-height:0}
 .abtn{all:unset;display:flex;flex-direction:column;cursor:pointer}.abtn:focus-visible{outline:3px solid var(--sun)}.aed{padding:0 12px 12px;gap:6px;flex-wrap:wrap}.f select{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-.mt-next{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--deep);color:#fff;border-radius:18px;padding:20px}
+.mt-next{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:#16223a;color:#fff;border-radius:18px;padding:20px}
 .mt-next .dd{font:800 clamp(34px,8vw,52px)/1 "Noto Sans KR",sans-serif;padding:0 6px;color:var(--sun)}
 .mt-next h3{margin:0 0 4px;font-size:22px}.mt-next p{margin:0 0 10px;opacity:.95}.mt-next .ws{font-size:14px}
 .mt-next .btn.ghost.light{color:#fff;box-shadow:inset 0 0 0 2px #fff}
@@ -296,7 +296,7 @@ V.home=()=>{
  <section class="card"><div class="sec-h"><h3>${y?y.year+'년 주요행사':'주요행사'}</h3><a href="#events">더보기 ›</a></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:10px">${y?y.events.map(e=>`<button class="card ev" style="box-shadow:none;padding:14px" data-go-ev="${y.year}|${e.id}">${evIcon(e.name)}<b>${esc(e.name)}</b><span class="meta">사진 ${e.photos.length+artOf(y.year,e).length} · 영상 ${e.videos.length}</span></button>`).join(''):''}</div></section></div>
  ${sg?`<section class="card"><div class="sec-h"><h3>${y.year} 사생대회 수상작</h3><a href="#events" data-go-ev="${y.year}|${sg.id}">작품 ${ART.length}점 모두 보기 ›</a></div><p class="note" style="margin:0">아이들이 그린 성경 이야기를 만나 보세요.</p>
  <div class="strip">${ART.slice(0,6).map(w=>`<a href="#events" data-go-ev="${y.year}|${sg.id}" aria-label="${esc(w.award)} ${esc(w.name)} 작품 (${esc(w.church)})"><img loading="lazy" src="images/${w.id}.jpg" alt=""><span class="aw ${w.award}">${w.award}</span></a>`).join('')}</div></section>`:''}
- <section class="band"><div><h3>여러분의 목소리를 들려주세요</h3><p>2026년 사생대회, 성경필사대회, 성경고사·암송·찬양·율동대회에 대한 생각을 들려주시면 내년 행사 준비에 반영합니다.</p></div><a class="btn sun" href="#survey">설문조사 참여하기</a></section>`};
+ <section class="band"><div><h3>여러분의 목소리를 들려주세요</h3><p>2026년 사생대회, 성경필사대회, 성경고사·암송·찬양·율동대회에 대한 생각을 들려주시면 내년 행사 준비에 도움이 됩니다.</p></div><a class="btn sun" href="#survey">설문조사 참여하기</a></section>`};
 V.churches=()=>{
  const regs=['전체',...[...new Set(S.churches.map(c=>region(c.addr)))]];
  return `<div class="crumb">노회소개</div><div class="row between"><h2>소속교회 <span class="note">${S.churches.length}곳</span></h2>${isAdmin()?'<button class="btn sm" data-a="addChurch">+ 교회 추가</button>':''}</div>
