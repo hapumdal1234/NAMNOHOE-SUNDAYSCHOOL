@@ -195,7 +195,7 @@ footer{background:var(--deep);color:#fff;padding:32px 0}
 .mt-cal .cp{display:block;background:var(--sea2);color:var(--sea);border-radius:4px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 .mt-cal .dt{display:none;width:8px;height:8px;border-radius:50%;background:var(--sea);margin:4px auto 0}
 @media(max-width:600px){.mt-cal>*{min-height:52px}.mt-cal .cp{display:none}.mt-cal .dt{display:block}}
-.pre h4{margin:18px 0 6px;font-size:17px}.pre-t{width:100%;border-collapse:collapse}.pre-t th{width:6em;background:var(--sea2);color:var(--ink);font-weight:700}.pre-t th,.pre-t td{border:1px solid var(--line);padding:8px 10px}
+.pre h4{margin:18px 0 6px;font-size:17px}.pre-t{width:100%;border-collapse:collapse}.pre-t th{width:6em;background:var(--sea2);color:var(--ink);font-weight:700}.pre-t th,.pre-t td{border:1px solid var(--line);padding:8px 10px}.pre-box{border:1px solid var(--line);padding:10px 12px;min-height:96px;background:var(--card)}.pre-box p{margin:2px 0;white-space:pre-wrap}
 .mt-ev{border-top:1px solid var(--line);padding:12px 0}.mt-ev h4{margin:0;font-size:17px}
 </style>
 </head>
@@ -675,9 +675,9 @@ Object.assign(A,{
  mtPre(id){const m=MT.meets.find(x=>String(x.id)===String(id));if(!m)return;const L=agLines(m),B='<span class="note">아직 적지 않았어요</span>';
   modal(`<div class="pre"><div class="crumb">사전 회의록</div><h3 style="margin:0 0 4px">${esc(m.title)}</h3><div class="meta">${esc(mtFd(m.date,1))}${m.time?' '+esc(m.time):''}${m.place?' · '+esc(m.place):''}</div>
   <h4>1부 예배 안내</h4><table class="pre-t"><tr><th>찬송</th><td>${m.hymn?esc(m.hymn):B}</td></tr><tr><th>기도</th><td>${m.pray?esc(m.pray):B}</td></tr><tr><th>성경봉독</th><td>${m.bible?esc(m.bible):B}</td></tr></table>
-  <h4>2부 안건</h4>${L.length?L.map(x=>`<p style="margin:4px 0">${esc(x)}</p>`).join(''):`<p>${B}</p>`}
+  <h4>2부 안건</h4><div class="pre-box">${L.length?L.map(x=>`<p>${esc(x)}</p>`).join(''):B}</div>
   <div class="row" style="margin-top:16px">${isMtLead()?`<button class="btn" data-a="mtPreEdit" data-id="${m.id}">작성·수정</button>`:'<span class="note">회장·부회장·총무가 작성해요</span>'}<button class="btn ghost" data-close>닫기</button></div></div>`)},
- mtPreEdit(id){const m=MT.meets.find(x=>String(x.id)===String(id));if(!m||!isMtLead())return;form('사전 회의록 · '+m.title,[{k:'hymn',label:'찬송',v:m.hymn||''},{k:'pray',label:'기도',v:m.pray||''},{k:'bible',label:'성경봉독',v:m.bible||''},{k:'agenda',label:'안건 (한 줄에 한 안건씩)',type:'textarea',v:m.agenda||''}],async o=>{await q(sb.from('meetings').update({hymn:o.hymn.slice(0,60),pray:o.pray.slice(0,60),bible:o.bible.slice(0,100),agenda:o.agenda.slice(0,5000)}).eq('id',m.id));await loadMeet(true);toast('저장했어요');A.mtPre(m.id);return false})},
+ mtPreEdit(id){const m=MT.meets.find(x=>String(x.id)===String(id));if(!m||!isMtLead())return;form('사전 회의록 · '+m.title,[{k:'hymn',label:'찬송',v:m.hymn||''},{k:'pray',label:'기도',v:m.pray||''},{k:'bible',label:'성경봉독',v:m.bible||''},{k:'agenda',label:'안건',type:'textarea',v:m.agenda||''}],async o=>{await q(sb.from('meetings').update({hymn:o.hymn.slice(0,60),pray:o.pray.slice(0,60),bible:o.bible.slice(0,100),agenda:o.agenda.slice(0,5000)}).eq('id',m.id));await loadMeet(true);toast('저장했어요');A.mtPre(m.id);return false})},
  mtDel(id){ask('이 회의 일정과 딸린 안건을 모두 삭제할까요?',async()=>{await q(sb.from('meetings').delete().eq('id',+id));MT.st='idle'})},
  mtAddAg(){if(isStaff())agForm(null)},
  mtEditAg(id){const a=MT.ags.find(x=>String(x.id)===String(id));if(a)agForm(a)},
