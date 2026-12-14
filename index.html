@@ -182,6 +182,20 @@ footer{background:var(--deep);color:#fff;padding:32px 0}
 .vwrap{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;margin-bottom:10px}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .consent ul{margin:0;padding-left:20px;font-size:14px;display:grid;gap:4px}.ck{display:flex;gap:8px;align-items:center;font-weight:500}.ck input{width:22px;height:22px;min-height:0}
 .abtn{all:unset;display:flex;flex-direction:column;cursor:pointer}.abtn:focus-visible{outline:3px solid var(--sun)}.aed{padding:0 12px 12px;gap:6px;flex-wrap:wrap}.f select{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.mt-next{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--deep);color:#fff;border-radius:18px;padding:20px}
+.mt-next .dd{font:800 clamp(34px,8vw,52px)/1 "Noto Sans KR",sans-serif;padding:0 6px;color:var(--sun)}
+.mt-next h3{margin:0 0 4px;font-size:22px}.mt-next p{margin:0 0 10px;opacity:.95}.mt-next .ws{font-size:14px}
+.mt-next .btn.ghost.light{color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.mt-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.mt-cal>*{display:block;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:76px;padding:4px;font:13px "Noto Sans KR",sans-serif;text-align:left;background:var(--card);color:var(--ink)}
+.mt-cal .h{min-height:0;text-align:center;font-weight:700;background:var(--sea2);padding:6px 0}
+.mt-cal .d{cursor:pointer}.mt-cal .o{opacity:.4}.mt-cal .sun{color:var(--coral)}
+.mt-cal .t .n{background:var(--sea);color:#fff;border-radius:50%;display:inline-grid;place-items:center;width:24px;height:24px}
+.mt-cal .s{outline:2px solid var(--sea);outline-offset:-2px}
+.mt-cal .cp{display:block;background:var(--sea2);color:var(--sea);border-radius:4px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.mt-cal .dt{display:none;width:8px;height:8px;border-radius:50%;background:var(--sea);margin:4px auto 0}
+@media(max-width:600px){.mt-cal>*{min-height:52px}.mt-cal .cp{display:none}.mt-cal .dt{display:block}}
+.mt-ev{border-top:1px solid var(--line);padding:12px 0}.mt-ev h4{margin:0;font-size:17px}
 </style>
 </head>
 <body>
@@ -191,7 +205,7 @@ footer{background:var(--deep);color:#fff;padding:32px 0}
   <button class="burger" id="burger" aria-label="메뉴 열기">☰</button>
   <nav id="nav">
     <div class="mi" data-g="about"><a href="#churches">노회소개</a><div class="sub"><a href="#churches">소속교회</a><a href="#staff">임원진</a></div></div>
-    <div class="mi" data-g="news"><a href="#news">알림마당</a><div class="sub"><a href="#news">공지사항</a><a href="#docs">임원 자료실</a></div></div>
+    <div class="mi" data-g="news"><a href="#news">알림마당</a><div class="sub"><a href="#news">공지사항</a><a href="#meet">임원 회의</a><a href="#docs">임원 자료실</a></div></div>
     <div class="mi" data-g="events"><a href="#events">주요행사</a><div class="sub" id="yearSub"></div></div>
     <div class="mi" data-g="survey"><a href="#survey">설문조사&amp;문의하기</a><div class="sub"><a href="#survey">설문조사</a><a href="#inquiry">문의하기</a></div></div>
     <div class="acct" id="acct"></div>
@@ -524,7 +538,7 @@ function render(){
  const r=(location.hash.slice(1)||'home');const view=V[r]?r:'home';
  $('#heroSlot').innerHTML=view==='home'?HERO():'';
  $('#main').innerHTML=S.loaded?V[view]():'<div class="empty">불러오는 중이에요…</div>';
- const grp={churches:'about',staff:'about',news:'news',docs:'news',events:'events',survey:'survey',inquiry:'survey'}[view];
+ const grp={churches:'about',staff:'about',news:'news',docs:'news',meet:'news',events:'events',survey:'survey',inquiry:'survey'}[view];
  document.querySelectorAll('.mi').forEach(m=>m.classList.toggle('on',m.dataset.g===grp));
  $('#yearSub').innerHTML=[...S.years].sort((a,b)=>b.year-a.year).map(y=>`<a href="#events" data-y="${y.year}">${y.year}년</a>`).join('');
  const u=user();
@@ -533,6 +547,7 @@ function render(){
  $('#nav').classList.remove('open');
  if(view==='mypage'&&u)fillUser(u);
  if(view==='docs'&&S.loaded){loadRoom(!rmOn);rmOn=true}else rmOn=false;
+ if(view==='meet'&&S.loaded){loadMeet(!mtOn);mtOn=true}else mtOn=false;
 }
 const byId=(arr,id)=>arr.find(x=>String(x.id)===String(id));
 const curY=()=>S.years.find(x=>x.year===ev.year),curE=()=>curY()&&curY().events.find(x=>x.id===+ev.event);
@@ -593,6 +608,73 @@ const A={
  delCmt(id){ask('이 댓글을 삭제할까요?',async()=>{await q(sb.from('staff_comments').delete().eq('id',+id));RM.st='idle'})},
  toggleStaff(id){const u=S.users.find(x=>x.id===id);if(!u)return;q(sb.from('profiles').update({is_staff:!u.is_staff}).eq('id',id)).then(async()=>{await load();render();toast(u.is_staff?`${u.name}님의 임원 권한을 해제했어요`:`${u.name}님에게 임원 권한을 주었어요`)}).catch(e=>toast(e.message))}
 };
+/* 임원 회의: meetings / agendas. 임원 권한(is_staff) 회원만 서버에서 읽고 쓸 수 있음 */
+let MT={meets:[],ags:[],st:'idle',uid:null},mtOn=false,mtCur=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})(),mtSel=ymd(new Date()),mtF='*';
+const WDS='일월화수목금토';
+const mtD=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const mtFd=(s,w)=>{const d=mtD(s);return d?`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`+(w?`(${WDS[d.getDay()]})`:''):''};
+const mtRe=()=>{if(location.hash==='#meet')$('#main').innerHTML=V.meet()};
+async function loadMeet(force){
+ if(!isStaff()||MT.st==='loading')return;
+ if(MT.uid!==S.me.id){force=true;MT.uid=S.me.id}
+ if(MT.st==='ok'&&!force)return;
+ MT.st='loading';mtRe();
+ try{const [m,a]=await Promise.all([sb.from('meetings').select('*').order('date').order('time').limit(2000),sb.from('agendas').select('*').order('created_at',{ascending:false}).limit(5000)]);
+  if(m.error||a.error)throw m.error||a.error;
+  MT.meets=m.data||[];MT.ags=a.data||[];MT.st='ok'}catch(e){console.error(e);MT.st='err'}
+ mtRe()}
+const agN=id=>MT.ags.filter(a=>a.meeting_id===id).length;
+const wsT=m=>[m.hymn&&'찬송 '+esc(m.hymn),m.pray&&'기도 '+esc(m.pray),m.bible&&'성경봉독 '+esc(m.bible)].filter(Boolean).join(' · ');
+const mtMine=x=>isAdmin()||(user()&&x.user_id===user().id);
+const mtNext=()=>{const t=ymd(new Date()),m=MT.meets.find(x=>String(x.date)>=t);
+ if(!m)return `<div class="mt-next"><div class="dd">—</div><div><h3>다가오는 회의가 없어요</h3><p>‘회의 일정 등록’으로 다음 회의를 올려 주세요.</p></div></div>`;
+ const dd=Math.round((mtD(m.date)-mtD(t))/864e5);
+ return `<div class="mt-next"><div class="dd">${dd?'D-'+dd:'오늘'}</div><div><h3>${esc(m.title)}</h3><p>${esc(mtFd(m.date,1))}${m.time?' '+esc(m.time):''}<br>${m.place?esc(m.place)+' · ':''}안건 ${agN(m.id)}건</p>${wsT(m)?`<p class="ws">예배 · ${wsT(m)}</p>`:''}<div class="row"><button class="btn sm sun" data-a="mtShow" data-id="${m.id}">안건 보기</button><button class="btn sm ghost light" data-a="mtWs" data-id="${m.id}">예배 정보</button></div></div></div>`};
+const mtCal=()=>{const y=mtCur.getFullYear(),mo=mtCur.getMonth(),f=new Date(y,mo,1).getDay(),n=new Date(y,mo+1,0).getDate(),wk=Math.ceil((f+n)/7),t=ymd(new Date());
+ let h=[...WDS].map((w,i)=>`<div class="h${i?'':' sun'}">${w}</div>`).join('');
+ for(let i=0;i<wk*7;i++){const d=new Date(y,mo,1-f+i),k=ymd(d),ms=MT.meets.filter(x=>String(x.date)===k);
+  h+=`<button class="d${d.getMonth()!==mo?' o':''}${k===t?' t':''}${k===mtSel?' s':''}" data-a="mtDay" data-id="${k}" aria-label="${mtFd(k)} 회의 ${ms.length}건"><span class="n${d.getDay()?'':' sun'}">${d.getDate()}</span>${ms.map(x=>`<span class="cp">${esc(x.title)}</span>`).join('')}${ms.length?'<span class="dt"></span>':''}</button>`}
+ return `<section class="card" style="margin:16px 0"><div class="row between" style="margin-bottom:10px"><div class="row"><button class="btn sm ghost" data-a="mtMon" data-id="-1" aria-label="이전 달">‹</button><h3 style="margin:0 6px">${y}년 ${mo+1}월</h3><button class="btn sm ghost" data-a="mtMon" data-id="1" aria-label="다음 달">›</button></div><button class="btn sm ghost" data-a="mtMon" data-id="0">오늘</button></div><div class="mt-cal">${h}</div></section>`};
+const mtItem=m=>`<div class="mt-ev"><h4>${esc(m.title)}</h4><div class="meta">${esc(mtFd(m.date,1))}${m.time?' '+esc(m.time):''}${m.place?' · '+esc(m.place):''}</div>${wsT(m)?`<div>예배 · ${wsT(m)}</div>`:''}${m.note?`<div class="dbody">${esc(m.note)}</div>`:''}<div class="row" style="margin-top:8px"><button class="btn sm ghost" data-a="mtShow" data-id="${m.id}">안건 ${agN(m.id)}건 보기</button><button class="btn sm ghost" data-a="mtWs" data-id="${m.id}">예배 정보</button>${mtMine(m)?`<button class="btn sm ghost" data-a="mtEdit" data-id="${m.id}">수정</button><button class="btn sm del" data-a="mtDel" data-id="${m.id}">삭제</button>`:''}</div></div>`;
+const mtDay=()=>{const ms=MT.meets.filter(x=>String(x.date)===mtSel);return `<section class="card" style="margin-bottom:16px"><h3 style="margin-top:0">${esc(mtFd(mtSel,1))} 회의</h3>${ms.length?ms.map(mtItem).join(''):'<p class="note">이 날은 등록된 회의가 없어요.</p>'}</section>`};
+const mtBoard=()=>{const opts=[['*','모든 안건'],...MT.meets.slice().reverse().map(m=>[String(m.id),`${m.title} · ${mtFd(m.date)}`]),['0','회의 지정 없음']];
+ const list=MT.ags.filter(a=>mtF==='*'||String(a.meeting_id||0)===mtF);
+ return `<section class="card" id="mtBoard"><div class="row between"><h3 style="margin:0">안건 게시판</h3><label class="row" style="gap:6px">보기 <select id="mtF" style="max-width:260px">${opts.map(([v,t])=>`<option value="${v}" ${v===mtF?'selected':''}>${esc(t)}</option>`).join('')}</select></label></div>
+ ${list.length?list.map(a=>{const m=MT.meets.find(x=>x.id===a.meeting_id);return `<article class="post">${m?`<span class="aw pc">${esc(m.title)} · ${esc(mtFd(m.date))}</span>`:''}<h3>${esc(a.title)}</h3><div class="meta">${esc(a.by_name)} · ${ymd(a.created_at)}</div>${a.body?`<div class="body">${esc(a.body)}</div>`:''}${mtMine(a)?`<div class="row" style="margin-top:8px"><button class="btn sm ghost" data-a="mtEditAg" data-id="${a.id}">수정</button><button class="btn sm del" data-a="mtDelAg" data-id="${a.id}">삭제</button></div>`:''}</article>`}).join(''):'<div class="empty" style="margin-top:12px">아직 올라온 안건이 없어요</div>'}
+ <div style="margin-top:12px"><button class="btn sm" data-a="mtAddAg">+ 안건 올리기</button></div></section>`};
+const meetBody=()=>{
+ if(!user())return '<div class="empty">임원 회의 일정과 안건은 임원만 볼 수 있어요.<br><a href="#login">로그인</a>해 주세요.</div>';
+ if(!isStaff())return '<div class="empty">임원 회의는 관리자가 임원 권한을 준 회원만 볼 수 있어요.<br>임원이신데 열리지 않으면 관리자에게 권한을 요청해 주세요.</div>';
+ if(MT.st==='err')return '<div class="empty">회의 정보를 불러오지 못했어요.<br><button class="btn sm ghost" data-a="mtReload" style="margin-top:10px">다시 불러오기</button></div>';
+ if(MT.st!=='ok')return '<div class="empty">불러오는 중이에요…</div>';
+ return mtNext()+mtCal()+mtDay()+mtBoard()};
+V.meet=()=>`<div class="crumb">알림마당</div><div class="row between"><h2>임원 회의</h2>${isStaff()&&MT.st==='ok'?'<div class="row"><button class="btn sm ghost" data-a="mtAddAg">+ 안건 올리기</button><button class="btn sm" data-a="mtAdd">+ 회의 일정 등록</button></div>':''}</div>${meetBody()}`;
+function mtForm(m){form(m?'회의 일정 수정':'회의 일정 등록',[{k:'title',label:'회의 이름',v:m?m.title:''},{k:'date',label:'날짜',type:'date',v:m?m.date:mtSel},{k:'time',label:'시간',type:'time',v:m?m.time:''},{k:'place',label:'장소',v:m?m.place:'남부산교회'},{k:'note',label:'메모',type:'textarea',v:m?m.note:''}],async o=>{
+ if(!o.title||!o.date)throw new Error('회의 이름과 날짜를 적어 주세요');
+ const row={title:o.title.slice(0,100),date:o.date,time:o.time.slice(0,10),place:o.place.slice(0,100),note:o.note.slice(0,2000)};
+ if(m)await q(sb.from('meetings').update(row).eq('id',m.id));else await q(sb.from('meetings').insert(row));
+ mtSel=row.date;const d=mtD(row.date);mtCur=new Date(d.getFullYear(),d.getMonth(),1);await loadMeet(true);toast('저장했어요');return false})}
+function agForm(a){const t=ymd(new Date());const nx=MT.meets.find(x=>String(x.date)>=t);const def=a?String(a.meeting_id||''):(mtF!=='*'&&mtF!=='0'?mtF:String(nx?nx.id:''));
+ const ms=MT.meets.filter(m=>String(m.date)>=t||String(m.id)===def);
+ form(a?'안건 수정':'안건 올리기',[{k:'meeting_id',label:'어느 회의 안건인가요',type:'select',opts:[['','회의 지정 없음'],...ms.map(m=>[String(m.id),`${m.title} · ${mtFd(m.date)}`])],v:def},{k:'title',label:'회의 주제 (안건 제목)',v:a?a.title:''},{k:'body',label:'내용',type:'textarea',v:a?a.body:''}],async o=>{
+  if(!o.title)throw new Error('회의 주제를 적어 주세요');
+  const row={meeting_id:o.meeting_id?+o.meeting_id:null,title:o.title.slice(0,200),body:o.body.slice(0,5000)};
+  if(a)await q(sb.from('agendas').update(row).eq('id',a.id));else await q(sb.from('agendas').insert({...row,by_name:String(S.me.nick||S.me.name).slice(0,60)}));
+  if(row.meeting_id)mtF=String(row.meeting_id);await loadMeet(true);toast(a?'수정했어요':'안건을 올렸어요');return false})}
+Object.assign(A,{
+ mtReload(){MT.st='idle';loadMeet(true)},
+ mtMon(d){if(+d===0){const t=new Date();mtCur=new Date(t.getFullYear(),t.getMonth(),1);mtSel=ymd(t)}else mtCur=new Date(mtCur.getFullYear(),mtCur.getMonth()+ +d,1);mtRe()},
+ mtDay(k){mtSel=k;const d=mtD(k);if(d.getMonth()!==mtCur.getMonth()||d.getFullYear()!==mtCur.getFullYear())mtCur=new Date(d.getFullYear(),d.getMonth(),1);mtRe()},
+ mtShow(id){mtF=String(id);mtRe();const b=$('#mtBoard');if(b)b.scrollIntoView({block:'start'})},
+ mtAdd(){if(isStaff())mtForm(null)},
+ mtEdit(id){const m=MT.meets.find(x=>String(x.id)===String(id));if(m)mtForm(m)},
+ mtWs(id){const m=MT.meets.find(x=>String(x.id)===String(id));if(!m)return;form('예배 정보 · '+m.title,[{k:'hymn',label:'찬송',v:m.hymn||''},{k:'pray',label:'기도',v:m.pray||''},{k:'bible',label:'성경봉독',v:m.bible||''}],async o=>{await q(sb.from('meetings').update({hymn:o.hymn.slice(0,60),pray:o.pray.slice(0,60),bible:o.bible.slice(0,100)}).eq('id',m.id));await loadMeet(true);toast('저장했어요');return false})},
+ mtDel(id){ask('이 회의 일정과 딸린 안건을 모두 삭제할까요?',async()=>{await q(sb.from('meetings').delete().eq('id',+id));MT.st='idle'})},
+ mtAddAg(){if(isStaff())agForm(null)},
+ mtEditAg(id){const a=MT.ags.find(x=>String(x.id)===String(id));if(a)agForm(a)},
+ mtDelAg(id){ask('이 안건을 삭제할까요?',async()=>{await q(sb.from('agendas').delete().eq('id',+id));MT.st='idle'})}
+});
+document.addEventListener('change',e=>{if(e.target.id==='mtF'){mtF=e.target.value;mtRe()}});
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(b){e.preventDefault();A[b.dataset.a](b.dataset.id);return}
  const g=e.target.closest('[data-go-ev]');if(g){const[y,id]=g.dataset.goEv.split('|');ev={year:+y,event:+id,tab:'photo'};location.hash='#events';render();return}
