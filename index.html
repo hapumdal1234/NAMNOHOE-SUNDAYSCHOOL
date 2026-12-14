@@ -195,7 +195,8 @@ footer{background:var(--deep);color:#fff;padding:32px 0}
 .mt-cal .cp{display:block;background:var(--sea2);color:var(--sea);border-radius:4px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 .mt-cal .dt{display:none;width:8px;height:8px;border-radius:50%;background:var(--sea);margin:4px auto 0}
 @media(max-width:600px){.mt-cal>*{min-height:52px}.mt-cal .cp{display:none}.mt-cal .dt{display:block}}
-.pre h4{margin:18px 0 6px;font-size:17px}.pre-t{width:100%;border-collapse:collapse}.pre-t th{width:6em;background:var(--sea2);color:var(--ink);font-weight:700}.pre-t th,.pre-t td{border:1px solid var(--line);padding:8px 10px}.pre-box{border:1px solid var(--line);padding:10px 12px;min-height:96px;background:var(--card)}.pre-box p{margin:2px 0;white-space:pre-wrap}
+.pre h4{margin:18px 0 6px;font-size:17px}.pre-t{width:100%;border-collapse:collapse}.pre-t th{width:6em;background:var(--sea2);color:var(--ink);font-weight:700}.pre-t th,.pre-t td{border:1px solid var(--line);padding:8px 10px}.lead-note{background:#fff7db;color:#5a4300;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:15px;font-weight:500}
+.pre-box{border:1px solid var(--line);padding:10px 12px;min-height:96px;background:var(--card)}.pre-box p{margin:2px 0;white-space:pre-wrap}
 .mt-ev{border-top:1px solid var(--line);padding:12px 0}.mt-ev h4{margin:0;font-size:17px}
 </style>
 </head>
@@ -651,7 +652,7 @@ const meetBody=()=>{
  if(!isStaff())return '<div class="empty">임원 회의는 관리자가 임원 권한을 준 회원만 볼 수 있어요.<br>임원이신데 열리지 않으면 관리자에게 권한을 요청해 주세요.</div>';
  if(MT.st==='err')return '<div class="empty">회의 정보를 불러오지 못했어요.<br><button class="btn sm ghost" data-a="mtReload" style="margin-top:10px">다시 불러오기</button></div>';
  if(MT.st!=='ok')return '<div class="empty">불러오는 중이에요…</div>';
- return mtNext()+mtCal()+mtDay()+mtBoard()};
+ return (isMtLead()?`<p class="lead-note">${esc((S.me.nick||S.me.name)+'님')}은 사전 회의록 작성 권한이 있어요(회장·부회장·총무). 회의마다 ‘사전 회의록 → 작성·수정’으로 예배 안내와 안건을 적어 주세요.</p>`:'')+mtNext()+mtCal()+mtDay()+mtBoard()};
 V.meet=()=>`<div class="crumb">알림마당</div><div class="row between"><h2>임원 회의</h2>${isStaff()&&MT.st==='ok'?'<div class="row"><button class="btn sm ghost" data-a="mtAddAg">+ 안건 건의</button><button class="btn sm" data-a="mtAdd">+ 회의 일정 등록</button></div>':''}</div>${meetBody()}`;
 function mtForm(m){form(m?'회의 일정 수정':'회의 일정 등록',[{k:'title',label:'회의 이름',v:m?m.title:''},{k:'date',label:'날짜',type:'date',v:m?m.date:mtSel},{k:'time',label:'시간',type:'time',v:m?m.time:''},{k:'place',label:'장소',v:m?m.place:'남부산교회'},{k:'note',label:'메모',type:'textarea',v:m?m.note:''}],async o=>{
  if(!o.title||!o.date)throw new Error('회의 이름과 날짜를 적어 주세요');
@@ -673,11 +674,18 @@ Object.assign(A,{
  mtAdd(){if(isStaff())mtForm(null)},
  mtEdit(id){const m=MT.meets.find(x=>String(x.id)===String(id));if(m)mtForm(m)},
  mtPre(id){const m=MT.meets.find(x=>String(x.id)===String(id));if(!m)return;const L=agLines(m),B='<span class="note">아직 적지 않았어요</span>';
-  modal(`<div class="pre"><div class="crumb">사전 회의록</div><h3 style="margin:0 0 4px">${esc(m.title)}</h3><div class="meta">${esc(mtFd(m.date,1))}${m.time?' '+esc(m.time):''}${m.place?' · '+esc(m.place):''}</div>
+  modal(`<div class="pre">${isMtLead()?'<p class="lead-note">회장·부회장·총무에게 작성 권한이 있어요. 아래 ‘작성·수정’을 눌러 예배 안내와 안건을 적어 주세요.</p>':''}<div class="crumb">사전 회의록</div><h3 style="margin:0 0 4px">${esc(m.title)}</h3><div class="meta">${esc(mtFd(m.date,1))}${m.time?' '+esc(m.time):''}${m.place?' · '+esc(m.place):''}</div>
   <h4>1부 예배 안내</h4><table class="pre-t"><tr><th>찬송</th><td>${m.hymn?esc(m.hymn):B}</td></tr><tr><th>기도</th><td>${m.pray?esc(m.pray):B}</td></tr><tr><th>성경봉독</th><td>${m.bible?esc(m.bible):B}</td></tr></table>
-  <h4>2부 안건</h4><div class="pre-box">${L.length?L.map(x=>`<p>${esc(x)}</p>`).join(''):B}</div>
+  <h4>2부 안건</h4><table class="pre-t">${(L.length?L:['']).map((x,i)=>`<tr><th>안건 ${i+1}</th><td>${x?esc(x):B}</td></tr>`).join('')}</table>
   <div class="row" style="margin-top:16px">${isMtLead()?`<button class="btn" data-a="mtPreEdit" data-id="${m.id}">작성·수정</button>`:'<span class="note">회장·부회장·총무가 작성해요</span>'}<button class="btn ghost" data-close>닫기</button></div></div>`)},
- mtPreEdit(id){const m=MT.meets.find(x=>String(x.id)===String(id));if(!m||!isMtLead())return;form('사전 회의록 · '+m.title,[{k:'hymn',label:'찬송',v:m.hymn||''},{k:'pray',label:'기도',v:m.pray||''},{k:'bible',label:'성경봉독',v:m.bible||''},{k:'agenda',label:'안건',type:'textarea',v:m.agenda||''}],async o=>{await q(sb.from('meetings').update({hymn:o.hymn.slice(0,60),pray:o.pray.slice(0,60),bible:o.bible.slice(0,100),agenda:o.agenda.slice(0,5000)}).eq('id',m.id));await loadMeet(true);toast('저장했어요');A.mtPre(m.id);return false})},
+ mtPreEdit(id){const m=MT.meets.find(x=>String(x.id)===String(id));if(!m||!isMtLead())return;
+  const L=agLines(m).map(x=>x.replace(/^\d+[.)]\s*/,''));while(L.length<3)L.push('');
+  const row=(v,i)=>`<label>안건 ${i+1}<input name="ag" value="${esc(v)}" maxlength="500"></label>`;
+  modal(`<h3>사전 회의록 · ${esc(m.title)}</h3><p class="lead-note">회장·부회장·총무 권한으로 작성하고 있어요.</p><form class="f" id="pf"><label>찬송<input name="hymn" value="${esc(m.hymn||'')}" maxlength="60"></label><label>기도<input name="pray" value="${esc(m.pray||'')}" maxlength="60"></label><label>성경봉독<input name="bible" value="${esc(m.bible||'')}" maxlength="100"></label><div id="agRows" style="display:grid;gap:14px">${L.map(row).join('')}</div><div><button type="button" class="btn sm ghost" id="agAdd">+ 안건 칸 추가</button></div><div class="row"><button class="btn">저장</button><button type="button" class="btn ghost" data-close>취소</button></div></form>`);
+  $('#agAdd').onclick=()=>{const w=$('#agRows'),n=w.querySelectorAll('input').length;w.insertAdjacentHTML('beforeend',row('',n));w.lastElementChild.querySelector('input').focus()};
+  $('#pf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button.btn:not(.ghost):not(.sm)');b.disabled=true;
+   const ag=[...f.querySelectorAll('input[name=ag]')].map(x=>x.value.trim()).filter(Boolean).join('\n').slice(0,5000);
+   try{await q(sb.from('meetings').update({hymn:f.hymn.value.trim().slice(0,60),pray:f.pray.value.trim().slice(0,60),bible:f.bible.value.trim().slice(0,100),agenda:ag}).eq('id',m.id));await loadMeet(true);toast('저장했어요');A.mtPre(m.id)}catch(err){toast(err.message);b.disabled=false}})},
  mtDel(id){ask('이 회의 일정과 딸린 안건을 모두 삭제할까요?',async()=>{await q(sb.from('meetings').delete().eq('id',+id));MT.st='idle'})},
  mtAddAg(){if(isStaff())agForm(null)},
  mtEditAg(id){const a=MT.ags.find(x=>String(x.id)===String(id));if(a)agForm(a)},
