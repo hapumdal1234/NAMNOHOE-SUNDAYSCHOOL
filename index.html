@@ -195,7 +195,8 @@ footer{background:var(--deep);color:#fff;padding:32px 0}
 .mt-cal .cp{display:block;background:var(--sea2);color:var(--sea);border-radius:4px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 .mt-cal .dt{display:none;width:8px;height:8px;border-radius:50%;background:var(--sea);margin:4px auto 0}
 @media(max-width:600px){.mt-cal>*{min-height:52px}.mt-cal .cp{display:none}.mt-cal .dt{display:block}}
-.pre h4{margin:18px 0 6px;font-size:17px}.pre-t{width:100%;border-collapse:collapse}.pre-t th{width:6em;background:var(--sea2);color:var(--ink);font-weight:700}.pre-t th,.pre-t td{border:1px solid var(--line);padding:8px 10px}.lead-note{background:#fff7db;color:#5a4300;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:15px;font-weight:500}
+.pre h4{margin:18px 0 6px;font-size:17px}.pre-t{width:100%;border-collapse:collapse}.pre-t th{width:6em;background:var(--sea2);color:var(--ink);font-weight:700}.pre-t th,.pre-t td{border:1px solid var(--line);padding:8px 10px}.pv{background:#eef2f7;border-radius:10px;padding:10px;max-height:70vh;overflow:auto}
+.lead-note{background:#fff7db;color:#5a4300;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:15px;font-weight:500}
 .pre-box{border:1px solid var(--line);padding:10px 12px;min-height:96px;background:var(--card)}.pre-box p{margin:2px 0;white-space:pre-wrap}
 .mt-ev{border-top:1px solid var(--line);padding:12px 0}.mt-ev h4{margin:0;font-size:17px}
 </style>
@@ -679,8 +680,8 @@ Object.assign(A,{
   const head=`<div class="crumb">${done?'회의록':'사전 회의록'}</div><h3 style="margin:0 0 4px">${esc(m.title)}</h3><div class="meta">${esc(mtFd(m.date,1))}${m.time?' '+esc(m.time):''}${m.place?' · '+esc(m.place):''}</div>`;
   if(done){
    modal(`<div class="pre">${head}
-   ${m.minutes?`<div class="pre-box" style="margin-top:14px;white-space:pre-wrap">${esc(m.minutes)}</div>`:''}
-   ${m.minutes_file?`<div class="row" style="margin-top:12px"><button class="btn sm ghost" data-a="mtFile" data-id="${m.id}">첨부 회의록 받기 · ${esc(m.minutes_file_name||'파일')}</button></div>`:''}
+   ${m.minutes?`<div class="pre-box" style="margin-top:14px;white-space:pre-wrap;max-height:180px;overflow:hidden">${esc(m.minutes)}</div>`:''}
+   ${m.minutes||m.minutes_file?`<div class="row" style="margin-top:12px"><button class="btn sun" data-a="mtView" data-id="${m.id}">회의 내용 보기</button>${m.minutes_file?`<button class="btn sm ghost" data-a="mtFile" data-id="${m.id}">파일 받기 · ${esc(m.minutes_file_name||'파일')}</button>`:''}</div>`:''}
    ${!m.minutes&&!m.minutes_file?`<p class="note" style="margin-top:12px">회의록 내용이 아직 없어요.</p>`:''}
    <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">사전 회의록 보기</summary>${pre}</details>
    <div class="row" style="margin-top:16px">${lead?`<button class="btn" data-a="mtMin" data-id="${m.id}">회의록 수정</button><button class="btn ghost" data-a="mtUnMin" data-id="${m.id}">사전 회의록으로 되돌리기</button>`:''}<button class="btn ghost" data-close>닫기</button></div></div>`);return}
@@ -705,6 +706,28 @@ Object.assign(A,{
     await loadMeet(true);toast('회의록을 저장했어요');A.mtPre(m.id)}
    catch(err){toast(err.message);b.disabled=false;b.textContent='다시 저장'}})},
  mtUnMin(id){const m=MT.meets.find(x=>String(x.id)===String(id));if(!m)return;ask('사전 회의록으로 되돌릴까요? 붙여넣은 회의록과 첨부파일은 지워지지 않고 남아 있어요.',async()=>{await q(sb.from('meetings').update({minutes_at:null}).eq('id',m.id));MT.st='idle'})},
+ async mtView(id){const m=MT.meets.find(x=>String(x.id)===String(id));if(!m)return;
+  modal(`<div class="pre"><div class="crumb">회의록</div><div class="row between"><h3 style="margin:0">${esc(m.title)}</h3><button class="btn sm ghost" data-a="mtPre" data-id="${m.id}">← 돌아가기</button></div><div class="meta">${esc(mtFd(m.date,1))}${m.time?' '+esc(m.time):''}${m.place?' · '+esc(m.place):''}</div>
+   ${m.minutes?`<div class="pre-box" style="margin-top:14px;white-space:pre-wrap">${esc(m.minutes)}</div>`:''}
+   ${m.minutes_file?`<h4>첨부 회의록 · ${esc(m.minutes_file_name||'파일')}</h4><div id="pv" class="pv"><p class="note">불러오는 중이에요…</p></div><div class="row" style="margin-top:12px"><button class="btn sm ghost" data-a="mtFile" data-id="${m.id}">파일 받기</button></div>`:''}
+   <div class="row" style="margin-top:16px"><button class="btn ghost" data-close>닫기</button></div></div>`);
+  $('#mbox').classList.add('wide');
+  if(!m.minutes_file)return;
+  const pv=$('#pv'),nm=String(m.minutes_file_name||m.minutes_file).toLowerCase(),ext=(nm.match(/\.([a-z0-9]+)$/)||[,''])[1];
+  try{
+   const {data,error}=await sb.storage.from('staff-docs').createSignedUrl(m.minutes_file,600);if(error||!data)throw new Error();
+   const url=data.signedUrl;
+   if(['jpg','jpeg','png','gif','webp'].includes(ext)){pv.innerHTML='';const im=new Image();im.alt='회의록 사진';im.src=url;im.style.cssText='width:100%;display:block;border-radius:8px';pv.appendChild(im);return}
+   if(ext!=='pdf'){pv.innerHTML=`<p class="note">이 파일 형식(${esc(ext||'알 수 없음')})은 화면에서 바로 볼 수 없어요. ‘파일 받기’로 내려받아 열어 주세요.</p>`;return}
+   if(!window.pdfjsLib)await new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';t.onload=ok;t.onerror=no;document.head.appendChild(t)});
+   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+   const doc=await pdfjsLib.getDocument(url).promise;pv.innerHTML='';
+   const W=pv.clientWidth||600,dpr=Math.min(window.devicePixelRatio||1,2);
+   for(let i=1;i<=doc.numPages;i++){if(!document.body.contains(pv))return;
+    const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:W/v0.width*dpr});
+    const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.cssText='width:100%;display:block;margin:0 0 10px;box-shadow:0 1px 6px #0003;background:#fff';
+    pv.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}
+  }catch(e){console.error(e);if(document.body.contains(pv))pv.innerHTML='<p class="note">미리보기를 불러오지 못했어요. ‘파일 받기’로 열어 주세요.</p>'}},
  async mtFile(id){const m=MT.meets.find(x=>String(x.id)===String(id));if(!m||!m.minutes_file)return;
   const {data,error}=await sb.storage.from('staff-docs').createSignedUrl(m.minutes_file,120,{download:m.minutes_file_name||true});
   if(error||!data)return toast('파일을 열지 못했어요');location.href=data.signedUrl},
