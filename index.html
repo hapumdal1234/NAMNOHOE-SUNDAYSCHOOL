@@ -651,12 +651,19 @@ let hwpEd=null;
 async function hwpPreview(pv,bytes){
  const base=new URL('vendor/hwpjs/',location.href).href,H=await import(base+'hwpv.mjs');
  if(hwpEd){try{await hwpEd()}catch(_){}hwpEd=null}
- pv.innerHTML='<p class="note" style="margin:0 0 8px">한글 미리보기는 원본과 조금 다르게 보일 수 있어요. 정확한 모양은 원본 파일을 받아서 확인해 주세요.</p>';
+ const STEPS=[0.25,0.5,0.75,1,1.25,1.5,2,3];
+ pv.innerHTML='<p class="note" style="margin:0 0 8px">한글 미리보기는 원본과 조금 다르게 보일 수 있어요. 정확한 모양은 원본 파일을 받아서 확인해 주세요.</p><div class="row hz" style="margin:0 0 8px;gap:6px"><button type="button" class="btn sm ghost" data-z="-1" aria-label="축소">－</button><button type="button" class="btn sm ghost" data-z="0">화면 맞춤</button><button type="button" class="btn sm ghost" data-z="1" aria-label="확대">＋</button><span class="note hzl"></span></div>';
  const host=document.createElement('div');host.style.cssText='height:68vh;background:#fff;border-radius:6px;overflow:hidden';pv.appendChild(host);
  const ed=H.createEditor({runtimeFactory:H.createWorkerRuntimeFactory({workerURL:base+'worker.js',wasmURL:base+'hwpjs.wasm'})});
  let sf=null;hwpEd=async()=>{try{if(sf)await sf.dispose()}finally{await ed.dispose()}};
  sf=H.createCanvasSurface({root:host,editor:ed});
- await ed.load(bytes,{format:H.detectDocumentFormat(bytes),editable:false})}
+ await ed.load(bytes,{format:H.detectDocumentFormat(bytes),editable:false});
+ const fit=()=>{const f=(host.clientWidth-24)/794*1.3;let v=STEPS[0];for(const x of STEPS)if(x<=f)v=x;return v};
+ let cur=1;const lab=pv.querySelector('.hzl');
+ const set=async v=>{for(let i=0;i<25;i++){if(!document.body.contains(host))return;if(sf.setScale(v)){cur=v;lab.textContent=Math.round(v*100)+'%';return}await new Promise(r=>setTimeout(r,200))}};
+ pv.querySelector('.hz').addEventListener('click',e=>{const z=e.target.closest('[data-z]');if(!z)return;const d=+z.dataset.z;
+  if(!d)return set(fit());const i=STEPS.indexOf(cur);const n=STEPS[Math.max(0,Math.min(STEPS.length-1,(i<0?3:i)+d))];set(n)});
+ await set(fit())}
 const driveId=l=>{const m=/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{20,100})/.exec(l||'');return m?m[1]:null};
 const PVX=/\.(pdf|hwp|hwpx|jpe?g|png|gif|webp)$/i;
 async function pdfRender(pv,src){
